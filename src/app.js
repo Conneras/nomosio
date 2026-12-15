@@ -11,6 +11,7 @@ const removeExpired=()=>{
 removeExpired();
 /* 2. «Ποιος είσαι;» στη σελίδα Τι δικαιούμαι */
 const who = document.getElementById('who');
+let filtersChanged=false;
 if (who) {
   const items = [...document.querySelectorAll('.item[data-who]')];
   const count = document.getElementById('count');
@@ -44,11 +45,12 @@ if (who) {
     const b = e.target.closest('button');
     if (!b) return;
     who.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    filtersChanged=true;
     pick = b.dataset.who;
     show();
   });
   show();
-  if (find) find.addEventListener('input', show);
+  if (find) find.addEventListener('input', ()=>{filtersChanged=true;show()});
 }
 
 /* 3. Σύνδεσμος προς συγκεκριμένο στοιχείο: άνοιξέ το */
@@ -68,4 +70,5 @@ function openTarget() {
 }
 addEventListener('hashchange', openTarget);
 openTarget();
-addEventListener('load', openTarget);
+// Η τελική φόρτωση δεν πρέπει να ακυρώνει αναζήτηση που μόλις άρχισε.
+addEventListener('load', ()=>{if(!filtersChanged)openTarget()});

@@ -9,6 +9,7 @@ const removeExpired=()=>{
  document.querySelectorAll('[data-hide-empty]').forEach(box=>{box.hidden=!box.querySelector('[data-until]')});
 };
 removeExpired();
+const plain = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ς/g, 'σ');
 /* 2. «Ποιος είσαι;» στη σελίδα Τι δικαιούμαι */
 const who = document.getElementById('who');
 let filtersChanged=false;
@@ -17,7 +18,6 @@ if (who) {
   const count = document.getElementById('count');
   who.hidden = false;
   const find = document.getElementById('find');
-  const plain = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ς/g, 'σ');
   const words = new Map(find ? items.map(it => [it, plain(it.textContent)]) : []);
   let pick = '';
   const show = () => {
@@ -53,9 +53,75 @@ if (who) {
   if (find) find.addEventListener('input', ()=>{filtersChanged=true;show()});
 }
 
+/* Η αναζήτηση δεν διαβιβάζεται, ούτε μπαίνει στη διεύθυνση της σελίδας. */
+const lookup=document.getElementById('lookup'),lawQuery=document.getElementById('law-query');
+function bindSearch(field,rows,out){
+ const records=rows.map(node=>({node,title:plain(node.querySelector('b,h3').textContent),
+   words:plain(node.textContent+' '+(node.dataset.words||''))}));
+ function search(){
+   const terms=plain(field.value).match(/[\p{L}\d]+/gu)||[];
+   let n=0;
+   const exact=[],other=[];
+   for(const {node,title,words} of records){
+     node.hidden=!terms.every(t=>words.includes(t));
+     if(!node.hidden)n++;
+     if(field===lookup && !node.hidden)(terms.every(t=>title.includes(t))?exact:other).push(node);
+   }
+   if(field===lookup){
+     if(terms.length)document.querySelector('#matches ul').append(...exact,...other);
+     document.getElementById('edition').hidden=!!terms.length;
+     document.getElementById('matches').hidden=!terms.length;
+   }
+   out.textContent=!n?'Δεν βρήκαμε κάτι. Δοκίμασε άλλη λέξη.':n===1?'1 αποτέλεσμα':n+' αποτελέσματα';
+ }
+ field.oninput=()=>{filtersChanged=true;search()};
+ field.addEventListener('keydown',e=>{if(e.key==='Escape'){field.value='';search()}});
+ search();
+ return ()=>{field.value='';search()};
+}
+let clearFront,clearLaws;
+if(lookup){
+ document.getElementById('front-search').hidden=false;
+ if(location.protocol==='https:'&&navigator.clipboard?.writeText){
+   document.querySelectorAll('.permalink').forEach(a=>{
+     const copy=document.createElement('button');
+     copy.type='button';copy.className='permalink';copy.textContent='Αντιγραφή συνδέσμου';
+     copy.setAttribute('aria-live','polite');
+     copy.onclick=async()=>{
+       try{
+         await navigator.clipboard.writeText(location.origin+'/'+a.hash);
+         copy.textContent='Αντιγράφηκε';
+         setTimeout(()=>copy.textContent='Αντιγραφή συνδέσμου',2400);
+       }catch{copy.replaceWith(a);a.focus()}
+     };
+     a.replaceWith(copy);
+   });
+ }
+ clearFront=bindSearch(lookup,[...document.querySelectorAll('#matches li')],document.getElementById('results-count'));
+ document.getElementById('erase').onclick=()=>{clearFront();lookup.focus()};
+ document.getElementById('matches').addEventListener('click',e=>{
+   const a=e.target.closest('a');
+   if(!a?.hash.startsWith('#nea-')||e.ctrlKey||e.metaKey||e.shiftKey)return;
+   e.preventDefault();
+   clearFront();
+   if(location.hash===a.hash)openTarget();else location.hash=a.hash;
+ });
+}
+if(lawQuery){
+ document.getElementById('law-find').hidden=false;
+ clearLaws=bindSearch(lawQuery,[...document.querySelectorAll('article[id^="law-"]')],document.getElementById('law-count'));
+}
 /* 3. Σύνδεσμος προς συγκεκριμένο στοιχείο: άνοιξέ το */
 function openTarget() {
   let el;try{el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));}catch{return}
+  if(el?.classList?.contains('story')){
+    if(lookup.value)clearFront();
+    el.open=true;
+    el.querySelector('summary').focus({preventScroll:true});
+    el.scrollIntoView();
+    return;
+  }
+  if(el?.hidden&&lawQuery)clearLaws();
   if(el?.id==='email'){
     const box=el.querySelector('details');
     if(box)box.open=true;

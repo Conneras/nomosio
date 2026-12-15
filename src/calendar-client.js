@@ -50,6 +50,13 @@ if(dl){
  variant.onchange=()=>{date.value='';update()};
  date.oninput=()=>{out.hidden=true};
  rule.onchange();dl.hidden=false;
+ const chooseDeadline=()=>{
+   const option=document.getElementById(location.hash.slice(1));
+   if(option?.parentElement!==rule)return;
+   rule.value=option.value;rule.onchange();
+   dl.scrollIntoView();rule.focus({preventScroll:true});
+ };
+ chooseDeadline();addEventListener('hashchange',chooseDeadline);
  dl.onsubmit=e=>{
    e.preventDefault();out.replaceChildren();out.hidden=false;
    const o=rule.selectedOptions[0].dataset;

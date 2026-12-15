@@ -66,20 +66,22 @@ const list = html => `<div class="items">${html}</div>`;
 const links = rows => `<ul class="links">${rows.map(([href, t, d]) => `<li><a href="${href}"><b>${t}</b><span>${d}</span></a></li>`).join('')}</ul>`;
 const lawLink = (num, pdf) => {
   const [n, y] = lawNum(num);
-  return n ? `<p>${ext(pdf || `https://api.et.gr/apiLAW/1/${y}/${n}/pdf`, `Διάβασε τον νόμο ${n}/${y} (PDF από το Εθνικό Τυπογραφείο)`)}</p>` : '';
+  const href=pdf || `https://api.et.gr/apiLAW/1/${y}/${n}/pdf`;
+  return n ? `<p>${ext(href, `Ν. ${n}/${y} · ${href.includes('hellenicparliament.gr')?'Βουλή των Ελλήνων':'Εθνικό Τυπογραφείο (PDF)'}`)}</p>` : '';
 };
-const item = ({ id, tags, title, text, body }) =>
-  `<article class="item"${id ? ` id="${id}"` : ''}>${tags || ''}<h3>${title}</h3><p>${text}</p>${body ? more('Περισσότερα και πηγές', body) : ''}</article>`;
+const item = ({ id, tags, title, text, body, label }) =>
+  `<article class="item"${id ? ` id="${id}"` : ''}>${tags || ''}<h3>${title}</h3><p>${text}</p>${body ? more(label || 'Περισσότερα και πηγές', body) : ''}</article>`;
 
 const moreLinks = x => (x.links || []).map(([u, t]) => `<p>${ext(u, t)}</p>`).join('');
 function detail(x) {
   const note = x.nograde ? 'Χωρίς βαθμό.' : x.counted === false ? `Δεν μετράει δεύτερη φορά στον βαθμό: ${x.dup}.`
     : x.score != null && x.impact !== null ? `Βαθμός: ${signed(x.score)} (από −10 έως +10).${x.st === 'acquittal' ? ' Ο βαθμός είναι για όσα αποδείχθηκαν, όχι για όσους αθωώθηκαν.' : ''}` : '';
   return `<p>${x.sum}</p>` +
-    (x.just ? `<p><b>Γιατί το λέμε:</b> ${x.just}</p>` : '') +
     (x.facts && x.facts.length ? `<ul>${x.facts.map(f => `<li>${f}</li>`).join('')}</ul>` : '') +
     lawLink(x.num, x.pdf) +
     moreLinks(x) +
+    (x.just ? `<p><b>Η εκτίμησή μας</b><br>${x.just}</p>` : '') +
+
     `<p class="src">${[x.src ? 'Πηγές: ' + x.src + '.' : '', note].filter(Boolean).join(' ')}</p>`;
 }
 const policies = sec => list(EV.POLICIES.filter(p => p.sec === sec).map(p =>
@@ -111,16 +113,7 @@ const ART = {
 const wide = m => m.who.includes('όλοι') ? 0 : m.who.includes('οδηγός') ? 1 : m.who.includes('μισθωτός') ? 2 : m.who.includes('ενοικιαστής') ? 3 : 4;
 const upcoming = MOVES.filter(m => m.until).sort((a, b) => a.until < b.until ? -1 : a.until > b.until ? 1 : wide(a) - wide(b));
 const soon = upcoming.filter(m=>m.until>=today() && m.kind!=='check');
-const home = () => wrap(`<h1>Οι νόμοι, με <mark class="hl">απλά λόγια</mark>.</h1>
-    <p class="sub">Βρες τι δικαιούσαι, πόσο χρόνο έχεις και πού να κάνεις αίτηση.</p>
-    <div class="btns"><a class="btn" href="/prothesmia">Μέτρα την προθεσμία</a><a class="btn line" href="/kiniseis">Τι δικαιούμαι;</a></div>
-    <p class="small">Ανεξάρτητη ενημέρωση. Με βήματα και πηγές για κάθε θέμα.</p>`, 'hero') +
-  (soon.length ? `<div data-hide-empty>${wrap(`<h2>Πρόλαβε</h2>
-    <ul class="links soon">${soon.map(m => `<li data-until="${m.until}"><a href="/kiniseis#mv-${m.id}"><span class="when">Έως ${day(m.until)}</span><b>${esc(m.short)}</b><span>${esc(m.gain)}</span></a></li>`).join('')}</ul>
-    <p><a href="/prothesmia#imerologio">Δες το ημερολόγιο πληρωμών και δηλώσεων</a></p>`)}</div>` : '') +
-  wrap(`${ART.paper}<h2>Κράτησε τις ημερομηνίες που σε αφορούν</h2>
-    <p>Διάλεξε θέματα και πέρασε τις υπενθυμίσεις στο ημερολόγιό σου. Δωρεάν, χωρίς εγγραφή.</p>
-    <div class="btns"><a class="btn line" href="/imerologio">Φτιάξε το ημερολόγιό σου</a></div>`);
+const home=()=>require('./src/home')({moves:MOVES,laws:EV.LAWS,soon,builtDay,updated:SITE.updated,esc,lawNum,art:ART.paper,deadlines:DEADLINES});
 
 /* ── Τι δικαιούμαι ──────────────────────────────────────────────────── */
 const WHO = [['', 'Όλα'], ['υποψήφιος','Υποψήφιος ΓΕΛ'], ['ιδιώτης','Ιδιώτης'], ['άνεργος','Άνεργος'], ['αιτών θέρμανσης','Θέρμανση'], ['μισθωτός', 'Μισθωτός'], ['ελεύθερος επαγγελματίας', 'Ελεύθερος επαγγελματίας'], ['επιχείρηση', 'Έχω επιχείρηση'], ['αγρότης', 'Αγρότης'], ['συνταξιούχος', 'Συνταξιούχος'],
@@ -132,18 +125,18 @@ function moveItem(m) {
   return `<article class="item" id="mv-${esc(m.id)}" data-who="${esc(m.who.join('|'))}">${m.until ? `<span class="tag w" data-until="${m.until}">${m.kind==="check"?"Έλεγχος":"Έως"} ${day(m.until)}</span>` : ''}
     <h3>${esc(m.short)}</h3><p>${esc(m.gain)}</p>
     ${m.id.startsWith('prosopikos-voithos')?`<button type="button" class="clear" data-local="${m.until}">Υπενθύμιση νέας αίτησης στη συσκευή</button><br><button type="button" class="clear" data-local="2026-12-31">Υπενθύμιση συναίνεσης στη συσκευή</button>`:''}
-    ${more('Πώς το κάνω', `<ol>${m.todo.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+    ${more('Δες τα 3 βήματα', `<ol>${m.todo.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
       <p class="warnbox"><b>Πρόσεξε:</b> ${esc(m.watchShort)}</p>
       ${https(m.actionUrl) ? `<div class="btns"><a class="btn" href="${esc(m.actionUrl)}" target="_blank" rel="noopener">Άνοιξε την επίσημη σελίδα</a></div>` : ''}
-      <details class="deep"><summary>Λεπτομέρειες, και για τον λογιστή σου</summary><p>${esc(m.benefit)}</p><ul>${m.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
+      <details class="deep"><summary>Όροι και εξαιρέσεις</summary><p>${esc(m.benefit)}</p><ul>${m.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
       ${dl ? `<p><b>Μέχρι πότε:</b> ${esc(dl.text)} ${https(dl.sourceUrl) ? ext(dl.sourceUrl, 'Πηγή') : ''}</p>` : ''}
       ${m.watchOut ? `<p><b>Πρόσεξε ακόμη:</b> ${esc(m.watchOut)}</p>` : ''}</details>
       <p class="src">Νόμος: ${esc(m.law)}. Ελέγχθηκε στις ${day(m.checkedOn)}. Πηγές: ${m.sources.map(s => https(s.url) ? ext(s.url, esc(s.title)) : esc(s.title)).join(' · ')}</p>`)}
   </article>`;
 }
 const kiniseis = () => wrap(`<h1>Τι δικαιούμαι</h1>
-  <p class="sub">Χρήματα, εκπτώσεις και δικαιώματα που δίνει ο νόμος. Όλα δωρεάν εδώ.</p>
-  <p><a href="/prothesmia">Πήρες επίσημο χαρτί; Μέτρα μέχρι πότε έχεις</a></p>
+  <p class="sub">Βρες το θέμα σου και άνοιξε τα τρία βήματα.</p>
+  <p><a href="/prothesmia">Υπολόγισε μια προθεσμία</a></p>
   <div id="who" hidden><label class="find">Ψάξε μια λέξη<input type="search" id="find" placeholder="π.χ. ενοίκιο, αυτοκίνητο, σύνταξη"></label>
   <details><summary>Φίλτρα ανά ιδιότητα</summary>
   <div class="who" role="group" aria-label="Ποιος είσαι;">${WHO.map(([v, t], i) => `<button type="button" data-who="${v}" aria-pressed="${!i}">${t}</button>`).join('')}</div>
@@ -154,8 +147,8 @@ const kiniseis = () => wrap(`<h1>Τι δικαιούμαι</h1>
 
 /* ── Μέχρι πότε έχω; ────────────────────────────────────────────────── */
 const prothesmia = () => wrap(`${ART.paper}<h1>Μέχρι πότε έχω;</h1>
-  <p class="sub">Διάλεξε τι έγινε και βάλε την ημέρα. Ο υπολογισμός γίνεται στη συσκευή σου.</p>
-  <form id="dl" hidden><label>Τι έγινε;<select name="rule">${DEADLINES.map(d => `<option value="${d.id}" data-ask="${esc(d.ask)}" data-note="${esc(d.note)}" data-move="${d.move}">${esc(d.label)}</option>`).join('')}</select></label>
+  <p class="sub">Διάλεξε τι συνέβη. Η ημερομηνία που θα δεις είναι ενδεικτική.</p>
+  <form id="dl" hidden><label>Τι έγινε;<select name="rule">${DEADLINES.map(d => `<option id="ypologismos-${d.id}" value="${d.id}" data-ask="${esc(d.ask)}" data-note="${esc(d.note)}" data-move="${d.move}">${esc(d.label)}</option>`).join('')}</select></label>
   <label>Ποια περίπτωση σε αφορά;<select name="variant"></select></label>
   <label><span id="dlask"></span><input type="date" name="date" min="2000-01-01" required></label>
   <button class="btn" style="margin-top:22px">Δες μέχρι πότε έχεις</button></form>
@@ -180,7 +173,7 @@ const dates = () => wrap(`<h2 id="imerologio">Τι πληρώνεται και �
 
 /* ── Νόμοι και κράτος ───────────────────────────────────────────────── */
 const TOPICS = [
-  ['nomoi', 'Νόμοι', 'Τι αλλάζει ο καθένας στη ζωή σου.'],
+  ['nomoi', 'Νόμοι', 'Τι αλλάζει στην πράξη. Η αξιολόγηση είναι γνώμη της σύνταξης.'],
   ['skandala', 'Μεγάλες υποθέσεις', 'Τι έγινε και τι αποφάσισαν τα δικαστήρια.'],
   ['xrima', 'Δημόσιο χρήμα', 'Πού πήγαν τα χρήματα. Τι χρωστούν τα κόμματα.'],
   ['kyvernisi', 'Κυβέρνηση', 'Ποιοι αποφασίζουν και πώς τα πάει η χώρα.'],
@@ -193,12 +186,12 @@ const tekmiria = () => wrap(`<h1>Νόμοι και κράτος</h1>
 
 const lawOrder = l => { const [n, y] = lawNum(l.num); return (+y || 0) * 1e4 + (+n || 0); };
 const BACK = '<a class="crumb" href="/tekmiria">‹ Όλα τα θέματα</a>';
-const head = s => { const t = TOPICS.find(x => x[0] === s); return `${BACK}<h1>${t[1]}</h1><p class="sub">${t[2]}</p>`; };
+const head = s => { const t = TOPICS.find(x => x[0] === s); return `${s==='nomoi'?'':BACK}<h1>${t[1]}</h1><p class="sub">${t[2]}</p>`; };
 const INNOCENT = '<p class="small">Όποιος δεν έχει καταδικαστεί με τελική απόφαση, που δεν αλλάζει πια, θεωρείται αθώος.</p>';
 const G = SITE.gov;
 const topic = {
-  nomoi: () => wrap(head('nomoi') + list(EV.LAWS.slice().sort((a, b) => lawOrder(b) - lawOrder(a)).map(l =>
-    item({ id: 'law-' + lawNum(l.num).join('-'), tags: impactTag(l.impact), title: l.t, text: l.s, body: detail(l) })).join('')), 'hero'),
+  nomoi: () => wrap(head('nomoi') + '<label class="find" id="law-find" hidden>Αναζήτηση νόμου<input type="search" autocomplete="off" id="law-query" placeholder="π.χ. μισθός ή 5364/2026"></label><p class="small" role="status" id="law-count"></p>' + list(EV.LAWS.slice().sort((a, b) => lawOrder(b) - lawOrder(a)).map(l =>
+    item({ id: 'law-' + lawNum(l.num).join('-'), tags: tag('x',esc(l.num)), title: l.t, text: l.s, label:'Δες την εξήγηση και το ΦΕΚ', body: detail(l) })).join(''))+'<p><a href="/tekmiria">Κράτος, δημόσιο χρήμα και άλλα θέματα →</a></p>', 'hero'),
   skandala: () => wrap(head('skandala') + INNOCENT + list(EV.CASES.filter(x=>!x.pending).reverse().map(c =>
     item({ tags: tag('x', c.tag), title: c.t, text: c.s, body: `<p>${c.amount !== '—' ? `<b>Ποσό:</b> ${c.amount}. ` : ''}<b>Πότε:</b> ${c.years}.</p>` + detail(c) })).join('')), 'hero'),
   xrima: () => wrap(head('xrima') + INNOCENT + list(EV.MONEY.map(m => item({ tags: tag('x', m.amount), title: m.t, text: m.s, body: detail(m) })).join('')), 'hero') +
@@ -246,9 +239,9 @@ const arxaioi = () => wrap(`<h1>Τι έλεγαν οι αρχαίοι</h1>
 
 /* ── Όλες οι σελίδες ────────────────────────────────────────────────── */
 const { syndromi, oroi, aporrito, SELLER, OPEN } = require('./src/legal.js')({ SITE, MOVES, wrap, more, ext, esc, day });
-const MENU = [['/kiniseis', 'Τι δικαιούμαι'], ['/tekmiria', 'Νόμοι'], ['/erotiseis', 'Ερωτήσεις'], ['/imerologio', 'Ημερολόγιο']];
+const MENU = [['/', 'Νέα'], ['/tekmiria/nomoi', 'Νόμοι'], ['/kiniseis', 'Δικαιώματα'], ['/imerologio', 'Ημερολόγιο']];
 const PAGES = [
-  ['', 'Νομόσιο | Οι νόμοι με απλά λόγια', 'Δες τι δικαιούσαι, μέχρι πότε, και τι αλλάζει για σένα. Πάντα με την πηγή.', home],
+  ['', 'Νομόσιο | Νέα και νόμοι με απλά λόγια', 'Τι αλλάζει, ποιον αφορά και τι κάνεις. Ειδήσεις, νόμοι, προθεσμίες και δικαιώματα με τις πηγές τους.', home],
   ['kiniseis', 'Τι δικαιούμαι', 'Χρήματα, εκπτώσεις και δικαιώματα που δίνει ο νόμος, με βήματα και επίσημους συνδέσμους.', kiniseis],
   ['prothesmia', 'Μέχρι πότε έχω;', 'Πήρες επίσημο χαρτί; Βάλε την ημέρα και δες πόσο χρόνο έχεις για να αντιδράσεις.', prothesmia],
   ['tekmiria', 'Νόμοι και κράτος', 'Νόμοι, μεγάλες υποθέσεις, δημόσιο χρήμα, κυβέρνηση, υγεία και άμυνα με απλά λόγια.', tekmiria],
@@ -272,7 +265,7 @@ const LOGO = '<svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32"
 const ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect width="16" height="16" rx="3" fill="#1d3fb0"/><g fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="#fff" d="M4 12V4"/><path stroke="#ffe45c" d="M4 4L10 12 13 3"/></g></svg>';
 function html([slug, title, desc, fn]) {
   const url = 'https://nomosio.gr/' + (slug ? slug+'/' : ''), full = slug ? title + ' | Νομόσιο' : title, here = '/' + slug;
-  const on = h => here === h || here.startsWith(h + '/') || (slug === 'prothesmia' && h === '/kiniseis') || (slug === 'radar' && h === '/tekmiria') ? ' aria-current="page"' : '';
+  const on = h => here === h ? ' aria-current="page"' : '';
   return `<!doctype html>
 <html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${full}</title><meta name="description" content="${desc}"><link rel="canonical" href="${url}">
@@ -287,7 +280,7 @@ function html([slug, title, desc, fn]) {
 ${fn()}
 ${slug==='imerologio'?`<script id="catalog" type="application/json">${JSON.stringify(samples).replace(/</g,'\\u003c')}</script>`:''}
 </main>
-<footer><div class="wrap"><div class="flinks"><a href="/methodos">Πώς βάζουμε βαθμό</a><a href="/methodos#allages">Τι άλλαξε</a><a href="/aporrito">Προσωπικά στοιχεία</a><a href="/oroi">Όροι</a><a href="/arxaioi">Οι αρχαίοι</a></div>
+<footer><div class="wrap"><div class="flinks"><a href="/erotiseis">Ερωτήσεις</a><a href="/tekmiria">Κράτος</a><a href="/prothesmia">Προθεσμίες</a><a href="/methodos">Πώς βάζουμε βαθμό</a><a href="/methodos#allages">Διορθώσεις</a><a href="/aporrito">Προσωπικά στοιχεία</a><a href="/oroi">Όροι</a><a href="/arxaioi">Οι αρχαίοι</a></div>
 <p>Ανεξάρτητη σελίδα, χωρίς κόμμα. Εκδότης: ${SELLER}. Δικά μας κείμενα με άδεια CC BY 4.0. Ενημερώθηκε στις ${day(SITE.updated)}.</p></div></footer>
 <script src="/assets/app.js?v=${stamp(JS)}" defer></script></body></html>
 `;

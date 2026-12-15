@@ -1,0 +1,234 @@
+@font-face{font-family:Commissioner;src:url(/assets/commissioner-greek.woff2) format('woff2');font-weight:400 700;font-display:swap;unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}
+@font-face{font-family:Commissioner;src:url(/assets/commissioner-latin.woff2) format('woff2');font-weight:400 700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+:root{
+  /* Μπλε στιλό και κίτρινος μαρκαδόρος πάνω σε λευκό χαρτί */
+  --bg:#fff; --soft:#f5f6fb; --line:#dcdfea;
+  --ink:#171b2c; --ink2:#4b5268;
+  --blue:#1d3fb0; --blue-ink:#fff; --blue-soft:#e9edfb;
+  --hl:#ffe45c; --swipe:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 40' preserveAspectRatio='none'%3E%3Cpath fill='%23ffe45c' d='M5 9C70 4 160 8 293 4c4 8 1 19 4 27C210 36 95 31 3 37 6 27 1 18 5 9Z'/%3E%3Cpath fill='%23ffd93b' d='M14 22C90 17 190 23 288 18l3 10C200 34 100 28 11 34Z'/%3E%3C/svg%3E"); --ring:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 44' preserveAspectRatio='none'%3E%3Cpath fill='none' stroke='%231d3fb0' stroke-width='2.4' stroke-linecap='round' vector-effect='non-scaling-stroke' d='M34 8C88 1 196 0 226 13c20 11-28 27-112 28C42 42 3 34 5 21 8 8 74 2 150 5'/%3E%3C/svg%3E");
+  --good:#14693c; --good-soft:#e4f4ea;
+  --bad:#a52a1d; --bad-soft:#fbeae7;
+  --mid:#4d5a69; --mid-soft:#ebeff3;
+  --warn:#7a4a00; --warn-soft:#fdf1da;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#12141d; --soft:#1b1e2a; --line:#323748;
+  --ink:#f0f1f7; --ink2:#b7bccd;
+  --blue:#a3b8ff; --blue-ink:#10152b; --blue-soft:#222a4a;
+  --hl:#6b5c12; --swipe:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 40' preserveAspectRatio='none'%3E%3Cpath fill='%235f5210' d='M5 9C70 4 160 8 293 4c4 8 1 19 4 27C210 36 95 31 3 37 6 27 1 18 5 9Z'/%3E%3Cpath fill='%236f6014' d='M14 22C90 17 190 23 288 18l3 10C200 34 100 28 11 34Z'/%3E%3C/svg%3E"); --ring:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 44' preserveAspectRatio='none'%3E%3Cpath fill='none' stroke='%23a3b8ff' stroke-width='2.4' stroke-linecap='round' vector-effect='non-scaling-stroke' d='M34 8C88 1 196 0 226 13c20 11-28 27-112 28C42 42 3 34 5 21 8 8 74 2 150 5'/%3E%3C/svg%3E");
+  --good:#7fd3a0; --good-soft:#16301f;
+  --bad:#f4a397; --bad-soft:#3a1d19;
+  --mid:#b9c4d0; --mid-soft:#232e3a;
+  --warn:#f3c97a; --warn-soft:#35290f;
+}}
+
+:root{--tick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round' stroke-width='3.2' d='M3 13.2C5.2 15 7.4 17.6 9 20.6 12 13 16.4 7 21.6 3.2'/%3E%3C/svg%3E"); --arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.2' d='M2.6 12.4C8.6 11.5 15 11.6 21 12M14.4 5.4C16.6 8 18.8 10.2 21.3 12 18.8 13.8 16.8 16.2 15.2 18.9'/%3E%3C/svg%3E"); --pen:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 8' preserveAspectRatio='none'%3E%3Cpath fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' vector-effect='non-scaling-stroke' d='M2 5C30 2.4 62 3 82 4.2 96 5 108 4.4 118 3'/%3E%3C/svg%3E")}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:20px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.125rem/1.6 Commissioner,system-ui,'Segoe UI',Roboto,Arial,sans-serif}
+.wrap{width:100%;max-width:760px;margin:0 auto;padding:0 20px}
+a{color:var(--blue);text-underline-offset:3px}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:6px}
+h1,h2,h3{line-height:1.2;margin:0;text-wrap:balance}
+h1{font-size:clamp(2rem,7vw,3rem);letter-spacing:-.02em}
+h2{font-size:clamp(1.45rem,4.6vw,1.8rem);letter-spacing:-.01em}
+h3{font-size:1.25rem}
+p{margin:10px 0 0}
+ul,ol{margin:10px 0 0;padding-left:24px}
+li+li{margin-top:8px}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:12px;top:12px;background:var(--bg);padding:10px 14px;z-index:9}
+[hidden]{display:none!important}
+.sub{font-size:1.2rem;color:var(--ink2);max-width:34em}
+.small{font-size:1rem;color:var(--ink2)}
+
+/* Μενού: πάντα ορατό, τέσσερις λέξεις */
+.top{border-bottom:1px solid var(--line)}
+.top .wrap{max-width:960px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 24px}
+.logo{display:flex;align-items:center;gap:9px;min-height:60px;font-weight:700;font-size:1.3rem;color:var(--ink);text-decoration:none}
+.logo svg{overflow:visible}
+.logo .v{stroke:var(--blue)}
+.menu{display:flex;gap:4px}
+.menu a{display:flex;align-items:center;min-height:48px;padding:0 12px;color:var(--ink);text-decoration:none;font-size:1.05rem;position:relative;white-space:nowrap}
+.menu a:hover{color:var(--blue)}
+.menu a[aria-current]{color:var(--blue);font-weight:600}
+.menu a[aria-current]::after{content:'';position:absolute;left:10px;right:10px;bottom:5px;height:7px;background:var(--blue);-webkit-mask:var(--pen) 0 0/100% 100% no-repeat;mask:var(--pen) 0 0/100% 100% no-repeat}
+
+/* Ενότητες */
+section{padding:44px 0 0}
+main{padding-bottom:72px}
+.hero{padding-top:56px}
+.crumb{display:inline-flex;align-items:center;min-height:44px;margin:0 0 4px;font-size:1rem}
+
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:10px 24px;border:2px solid var(--blue);border-radius:10px;background:var(--blue);color:var(--blue-ink);font-size:1.125rem;font-weight:600;line-height:1.3;font-family:inherit;text-decoration:none;text-align:center;cursor:pointer}
+.btn.line{background:transparent;color:var(--blue)}
+.btn:hover{filter:brightness(1.08)}
+
+/* Λίστα με συνδέσμους */
+.links{list-style:none;padding:0;margin:20px 0 0;border-top:1px solid var(--line)}
+.links li{margin:0;border-bottom:1px solid var(--line)}
+.links a{display:block;padding:18px 34px 18px 0;color:inherit;text-decoration:none;position:relative}
+.links a::after{content:'';position:absolute;right:4px;top:50%;width:22px;height:22px;margin-top:-11px;background:var(--blue);-webkit-mask:var(--arrow) center/contain no-repeat;mask:var(--arrow) center/contain no-repeat;transition:transform .18s}
+.links a:hover::after{transform:translateX(4px)}
+.links b{display:block;font-size:1.25rem;font-weight:600;color:var(--blue);line-height:1.3}
+.links a:hover b{text-decoration:underline}
+.links span{color:var(--ink2)}
+.when{display:block;width:fit-content;font-weight:600;color:var(--warn)!important;font-size:1rem}
+/* Το πιο επείγον: κυκλωμένο με στιλό */
+.links li:first-child>a>.when{margin:0 0 4px -18px;padding:6px 24px 6px 18px;background:var(--ring) 0 0/100% 100% no-repeat}
+
+/* Μαρκαδόρος */
+.hl{color:inherit;white-space:nowrap;padding:.02em .14em .06em;margin:0 -.14em;background:var(--swipe) 0 62%/100% 82% no-repeat;animation:swipe .4s .05s cubic-bezier(.5,.1,.3,1) backwards}
+@keyframes swipe{from{background-size:0 82%}}
+
+/* Σκίτσα με το χέρι */
+.art{float:right;width:112px;height:auto;margin:-6px 0 8px 24px;overflow:visible}
+.art .p{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.art .q1{stroke:var(--ink2);stroke-width:2}
+.art .k{fill:var(--hl);stroke:none}
+.art .r{stroke:var(--blue)}
+section .wrap:has(>.art)::after{content:'';display:block;clear:both}
+
+/* Ζυγαριά */
+.scale{display:block;width:100%;max-width:460px;margin:22px auto 0}
+.scale path{fill:none;stroke:var(--ink);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.scale .gd{stroke:var(--good)}
+.scale .bd{stroke:var(--bad)}
+.scale .thin{stroke-width:2}
+.score{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 0;padding:0;list-style:none;text-align:center}
+.score li{margin:0;padding:14px 6px;border-radius:10px;line-height:1.3;font-size:1rem}
+.score b{display:block;font-size:2rem;line-height:1.1}
+.g{background:var(--good-soft);color:var(--good)}
+.b{background:var(--bad-soft);color:var(--bad)}
+.x{background:var(--mid-soft);color:var(--mid)}
+.w{background:var(--warn-soft);color:var(--warn)}
+
+/* Στοιχείο: τίτλος, μία πρόταση, και από κάτω τα υπόλοιπα για όποιον θέλει */
+.items{margin-top:22px;border-top:1px solid var(--line)}
+.item{padding:22px 0;border-bottom:1px solid var(--line);scroll-margin-top:12px}
+.item:target{background:var(--soft);box-shadow:-14px 0 0 var(--soft),14px 0 0 var(--soft)}
+.tag{display:inline-block;padding:3px 11px;border-radius:99px;font-size:.95rem;font-weight:600;margin:0 6px 8px 0}
+.item h3{font-size:1.3rem}
+.item>p{margin-top:6px}
+details{margin-top:8px}
+summary{display:inline-flex;align-items:center;min-height:44px;cursor:pointer;color:var(--blue);font-weight:600;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:'+';display:inline-block;width:1.1em;font-weight:700;font-size:1.25em;line-height:1}
+details[open]>summary::before{content:'−'}
+.more{padding:6px 0 4px 18px;border-left:3px solid var(--line);font-size:1.05rem}
+.more>:first-child{margin-top:0}
+.src{font-size:.98rem;color:var(--ink2);overflow-wrap:anywhere}
+
+/* Φίλτρο «ποιος είσαι;» */
+.who{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.who button{min-height:46px;padding:6px 16px;border:1.5px solid var(--line);border-radius:99px;background:var(--bg);color:var(--ink);font:inherit;font-size:1.05rem;cursor:pointer}
+.who button:hover{border-color:var(--blue)}
+.who button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--blue-ink);font-weight:600}
+
+.box{margin-top:22px;padding:20px 22px;border-radius:12px;background:var(--soft)}
+.box>:first-child{margin-top:0}
+.warnbox{margin-top:14px;padding:12px 16px;border-radius:10px;background:var(--warn-soft);color:var(--warn)}
+
+/* Συνδρομή */
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px;margin-top:20px}
+.role{padding:18px 20px;border-radius:12px;background:var(--soft)}
+.role p{margin-top:4px;color:var(--ink2)}
+.price{margin-top:24px;padding:26px 24px;border:2px solid var(--blue);border-radius:14px}
+.price .eur{font-size:2.6rem;font-weight:700;line-height:1.1}
+.price .eur small{font-size:1.2rem;font-weight:400;color:var(--ink2)}
+.price .btn{width:100%;margin-top:18px}
+.tick{list-style:none;padding:0}
+.tick li{position:relative;padding-left:32px}
+.tick li::before{content:'';position:absolute;left:2px;top:.28em;width:20px;height:20px;background:var(--good);-webkit-mask:var(--tick) center/contain no-repeat;mask:var(--tick) center/contain no-repeat}
+
+/* Κυβέρνηση */
+.rows{width:100%;border-collapse:collapse;margin-top:16px}
+.rows td,.rows th{padding:11px 10px 11px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-weight:400}
+.rows th{color:var(--ink2);width:38%}
+.rows td.num:last-child{text-align:right;font-weight:600;white-space:nowrap}
+.times th{width:auto}
+.seats{display:flex;height:26px;border-radius:8px;overflow:hidden;margin-top:16px;gap:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:1.02rem}
+.legend i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:7px}
+
+/* Φόρμα */
+label{display:block;margin-top:16px;font-weight:600}
+input,select{display:block;width:100%;min-height:52px;margin-top:6px;padding:8px 14px;border:1.5px solid var(--ink2);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+
+.dates{display:flex;flex-direction:column}
+.date{padding:12px 0;border-bottom:1px solid var(--line)}
+.date p{margin-top:2px}
+.date p{font-size:1.06rem}
+.day{padding:14px 0 8px;border-top:1px solid var(--line)}
+.day .date{padding:4px 0;border:0}
+.month summary{font-size:1.25rem;min-height:54px}
+:is([data-hide-empty],.day):has(.date):not(:has(.date:not([hidden]))){display:none}
+
+.bigday span{padding:1px 8px 3px 6px;margin-left:-6px;background:var(--swipe) 0 60%/100% 92% no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.bigday{margin-top:8px;font-size:1.6rem;font-weight:700;line-height:1.25}
+.deep summary{font-size:1rem}
+
+/* Δείγμα email στη συνδρομή */
+.mail{margin-top:20px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.mail .subj{margin:0;padding:14px 20px;background:var(--soft);border-bottom:1px solid var(--line);font-weight:600}
+.mail .in{padding:18px 20px 22px}
+.mail .in>:first-child{margin-top:0}
+
+.ancient{font-family:Georgia,'Times New Roman',serif;font-size:1.1rem;color:var(--ink2)}
+
+footer{border-top:1px solid var(--line);background:var(--soft);padding:30px 0 44px;font-size:1rem;color:var(--ink2)}
+footer .wrap{max-width:960px}
+.flinks{display:flex;flex-wrap:wrap;gap:0 22px;margin-bottom:6px}
+.flinks a{display:inline-flex;align-items:center;min-height:44px}
+
+@media (max-width:600px){
+  .logo{min-height:52px}
+  .top .wrap{padding:0 12px}
+  .menu{width:100%;justify-content:space-between;gap:0}
+  .menu a{padding:0 5px;font-size:1rem}
+  .hero{padding-top:34px}
+  section{padding-top:34px}
+  .btns .btn{width:100%}
+  .score li{font-size:.94rem}
+  .art{width:78px;margin-left:14px}
+}
+@media (max-width:340px){.menu a{font-size:.9rem;padding:0 2px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hl{animation:none}.links a::after{transition:none}}
+@media print{.top,.btns,footer,.who{display:none}}
+
+/* Ερωτήσεις */
+.q{margin:0;padding:6px 0}
+.q summary{width:100%;min-height:56px;color:var(--ink)}
+.q summary::before{color:var(--blue);flex:none}
+.q h2{font-size:1.2rem;font-weight:600;letter-spacing:0}
+
+.find{display:block;margin-top:18px;max-width:460px}
+
+:root{--edge:#7a849d}
+@media(prefers-color-scheme:dark){:root{--edge:#7c88a5}}
+.soon li:nth-child(n+4){display:none}
+.logo{gap:6px}
+.who button,.btn.line,input,select{border-color:var(--edge)}
+.who button,summary,.clear{min-height:44px}
+.clear{background:none;border:0;text-decoration:underline;color:var(--blue);font:inherit;cursor:pointer;padding:8px 0}
+.kicker,.when{font-size:.92rem;font-weight:700;color:var(--blue);letter-spacing:.025em}
+.letter-preview{border:1px solid var(--blue);border-radius:16px;margin:26px 0 16px;padding:clamp(18px,4vw,32px);background:var(--blue-soft)}
+button:disabled{background:var(--soft);color:var(--ink2);border:1px solid var(--edge);cursor:default}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:5px}
+.prefs{border-bottom:1px solid var(--line);padding:8px 0}
+label.tick{display:flex;gap:12px;align-items:flex-start;font-weight:500;min-height:44px;cursor:pointer}
+.tick input{width:22px;height:22px;min-height:22px;flex:none;margin-top:3px;accent-color:var(--blue)}
+
+.times td{width:55%;font-size:1rem}
+[hidden]{display:none!important}
+#planner input:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+#planner .btn{max-width:100%;margin-top:12px}
+#planner .entry{border-top:1px solid var(--edge);margin-top:20px;padding:12px 0}
+#planner .entry .when{display:block;margin:0 0 4px}
+#planner .entry p{margin:4px 0 4px 34px}
+#planner .entry a{margin-left:34px;display:inline-block;font-size:1rem}
+#topics{margin:0 0 8px;padding:0 12px;border-left:3px solid var(--blue)}
+@media(max-width:390px){.menu a{font-size:clamp(.8rem,4vw,1rem);padding:0 2px}}

@@ -18,7 +18,7 @@ const CHECK = process.argv.includes('--check');
 
 const THEMES = new Set(['work', 'money', 'home', 'health', 'rights']);
 const WHO = new Set(['μισθωτός', 'ελεύθερος επαγγελματίας', 'νέος έως 25', 'γονιός', 'ιδιοκτήτης σπιτιού',
-  'ενοικιαστής', 'οδηγός', 'ασθενής', 'συνταξιούχος', 'Έλληνας εξωτερικού', 'όλοι']);
+  'ενοικιαστής', 'επιχείρηση', 'αγρότης', 'οδηγός', 'υποψήφιος', 'ιδιώτης', 'άνεργος', 'αιτών θέρμανσης', 'ασθενής', 'συνταξιούχος', 'Έλληνας εξωτερικού', 'όλοι']);
 const EMOJI = /\p{Extended_Pictographic}/u;
 
 const errors = [];
@@ -37,6 +37,8 @@ moves.forEach((m, i) => {
   if (!m.benefit || m.benefit.length > 400) fail(id, 'όφελος λείπει ή πάνω από 400 χαρακτήρες');
   if (!Array.isArray(m.who) || !m.who.length || m.who.some(w => !WHO.has(w))) fail(id, 'ετικέτες «ποιον αφορά» εκτός λίστας');
   if (!Array.isArray(m.steps) || m.steps.length < 1 || m.steps.some(s => typeof s !== 'string' || !s.trim())) fail(id, 'βήματα λείπουν');
+  if (!Array.isArray(m.todo) || m.todo.length !== 3 || m.todo.some(s => typeof s !== 'string' || !s.trim() || s.length > 175)) fail(id, 'todo: ακριβώς 3 μικρά βήματα, έως 175 χαρακτήρες το καθένα');
+  if (!m.watchShort || m.watchShort.length > 175) fail(id, 'watchShort λείπει ή πάνω από 175 χαρακτήρες');
   if (!isUrl(m.actionUrl)) fail(id, 'actionUrl πρέπει να είναι https');
   if (!isDate(m.checkedOn)) fail(id, 'checkedOn σε μορφή ΕΕΕΕ-ΜΜ-ΗΗ');
   // Όρια μήκους, ώστε οι κάρτες να μένουν διαβάσιμες.

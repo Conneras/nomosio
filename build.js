@@ -238,7 +238,7 @@ const arxaioi = () => wrap(`<h1>Τι έλεγαν οι αρχαίοι</h1>
   ${list(EV.COUNCIL.map(f => `<article class="item"><p style="margin:0">${f.q.el}</p><p class="small"><b>${f.n}</b>, ${f.era}</p>${more('Το αρχαίο κείμενο', `<p class="ancient" lang="grc">${f.q.gr}</p><p class="src">${f.q.cite}. ${f.q.auth === 'verified' ? 'Το κείμενο σώζεται.' : 'Του το αποδίδουν άλλοι αρχαίοι συγγραφείς.'}</p>`)}</article>`).join(''))}`, 'hero');
 
 /* ── Όλες οι σελίδες ────────────────────────────────────────────────── */
-const { syndromi, oroi, aporrito, SELLER, OPEN } = require('./src/legal.js')({ SITE, MOVES, wrap, more, ext, esc, day });
+const { imerologio, syndromi, oroi, aporrito, ypanaxorisi, SELLER, OPEN } = require('./src/legal.js')({ SITE, MOVES, wrap, more, ext, esc, day });
 const MENU = [['/', 'Νέα'], ['/tekmiria/nomoi', 'Νόμοι'], ['/kiniseis', 'Δικαιώματα'], ['/imerologio', 'Ημερολόγιο']];
 const PAGES = [
   ['', 'Νομόσιο | Νέα και νόμοι με απλά λόγια', 'Τι αλλάζει, ποιον αφορά και τι κάνεις. Ειδήσεις, νόμοι, προθεσμίες και δικαιώματα με τις πηγές τους.', home],
@@ -249,14 +249,16 @@ const PAGES = [
   ['radar', 'Τι ακούγεται', 'Φήμες και υποψίες: τι είναι αλήθεια και τι δεν έχει αποδειχθεί.', radar],
   ['erotiseis', 'Ερωτήσεις', 'Ποιος βάζει τους βαθμούς, αν είμαστε με κόμμα, από πού βγάζουμε χρήματα.', erotiseis],
   ['methodos', 'Πώς βάζουμε βαθμό', 'Τέσσερα απλά βήματα, ο ακριβής υπολογισμός και τι άλλαξε.', methodos],
-  ['imerologio', 'Το δικό σου ημερολόγιο', 'Διάλεξε θέματα και αποθήκευσε δωρεάν τις ημερομηνίες που σε αφορούν, χωρίς εγγραφή.', syndromi],
-  ['oroi', 'Όροι χρήσης', 'Πώς χρησιμοποιείς το Νομόσιο και τις πηγές του.', oroi],
+  ['imerologio', 'Το δικό σου ημερολόγιο', 'Διάλεξε θέματα και αποθήκευσε δωρεάν τις ημερομηνίες που σε αφορούν, χωρίς εγγραφή.', imerologio],
+  ['syndromi', 'Συνδρομή', 'Ενημέρωση με email. 60 € τον χρόνο για δύο άτομα ή 6 € τον μήνα για ένα άτομο.', syndromi],
+  ...(OPEN ? [['ypanaxorisi','Υπαναχώρηση','Ηλεκτρονική δήλωση υπαναχώρησης από τη συνδρομή.',ypanaxorisi]] : []),
+  ['oroi', OPEN?'Όροι χρήσης και συνδρομής':'Όροι χρήσης', 'Πώς χρησιμοποιείς το Νομόσιο και τις πηγές του.', oroi],
   ['aporrito', 'Τα προσωπικά σου στοιχεία', 'Τι βλέπουμε και τι όχι.', aporrito],
   ['arxaioi', 'Τι έλεγαν οι αρχαίοι', 'Δέκα φράσεις για τον νόμο και την εξουσία.', arxaioi]
 ];
 /* Παλιές διευθύνσεις που μπορεί να έχει αποθηκεύσει κάποιος */
 const REDIRECTS = {
-  paixnidia: '/', symmetoxi: '/imerologio', syndromi: '/imerologio#email', ypanaxorisi: '/oroi', 'tekmiria/deiktes': '/tekmiria/kyvernisi#deiktes', 'tekmiria/kommata': '/tekmiria/xrima#kommata',
+  paixnidia: '/', symmetoxi: '/imerologio', ...(OPEN?{}:{ypanaxorisi: '/oroi'}), 'tekmiria/deiktes': '/tekmiria/kyvernisi#deiktes', 'tekmiria/kommata': '/tekmiria/xrima#kommata',
   'tekmiria/epitirisi': '/tekmiria/ygeia#epitirisi', 'tekmiria/geopolitiki': '/tekmiria/synora'
 };
 
@@ -275,12 +277,12 @@ function html([slug, title, desc, fn]) {
 <link rel="preload" href="/assets/commissioner-greek.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/app.css?v=${stamp(CSS)}"></head>
 <body><a class="skip" href="#main">Πήγαινε στο κείμενο</a>
-<header class="top"><div class="wrap"><a class="logo" href="/">${LOGO}Νομόσιο</a><nav class="menu" aria-label="Μενού">${MENU.map(([h, t]) => `<a href="${h}"${on(h)}>${t}</a>`).join('')}</nav></div></header>
+<header class="top"><div class="wrap"><a class="logo" href="/">${LOGO}Νομόσιο</a><nav class="menu" aria-label="Μενού">${MENU.map(([h, t]) => `<a href="${h}"${on(h)}>${t}</a>`).join('')}</nav><a class="join" href="/syndromi"${on('/syndromi')}>Συνδρομή</a></div></header>
 <main id="main">
 ${fn()}
 ${slug==='imerologio'?`<script id="catalog" type="application/json">${JSON.stringify(samples).replace(/</g,'\\u003c')}</script>`:''}
 </main>
-<footer><div class="wrap"><div class="flinks"><a href="/erotiseis">Ερωτήσεις</a><a href="/tekmiria">Κράτος</a><a href="/prothesmia">Προθεσμίες</a><a href="/methodos">Πώς βάζουμε βαθμό</a><a href="/methodos#allages">Διορθώσεις</a><a href="/aporrito">Προσωπικά στοιχεία</a><a href="/oroi">Όροι</a><a href="/arxaioi">Οι αρχαίοι</a></div>
+<footer><div class="wrap"><div class="flinks"><a href="/syndromi">Συνδρομή</a>${OPEN?'<a href="/ypanaxorisi">Υπαναχώρηση</a>':''}<a href="/erotiseis">Ερωτήσεις</a><a href="/tekmiria">Κράτος</a><a href="/prothesmia">Προθεσμίες</a><a href="/methodos">Πώς βάζουμε βαθμό</a><a href="/methodos#allages">Διορθώσεις</a><a href="/aporrito">Προσωπικά στοιχεία</a><a href="/oroi">Όροι</a><a href="/arxaioi">Οι αρχαίοι</a></div>
 <p>Ανεξάρτητη σελίδα, χωρίς κόμμα. Εκδότης: ${SELLER}. Δικά μας κείμενα με άδεια CC BY 4.0. Ενημερώθηκε στις ${day(SITE.updated)}.</p></div></footer>
 <script src="/assets/app.js?v=${stamp(JS)}" defer></script></body></html>
 `;

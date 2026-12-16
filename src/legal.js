@@ -1,20 +1,26 @@
-/* Δημόσια ενημερωτική έκδοση χωρίς μηχανισμό πωλήσεων. */
-module.exports = ({SITE,wrap,more})=>{
-  const OPEN=false;
-  if(SITE.SALES_APPROVED)throw Error('Η δημόσια έκδοση δεν υποστηρίζει πληρωμές.');
+/* Η ενημερωτική έκδοση λειτουργεί αυτόνομα. */
+module.exports = ({SITE,wrap,more,esc})=>{
+  const checkout=require('./billing')(SITE);
+  const OPEN=!!checkout;
   const MAIL = '<a href="mailto:info@tradevessel.com">info@tradevessel.com</a>';
-  const SELLER = `TRADE VESSEL ΙΚΕ, ${SITE.ADDRESS || 'Άγιος Γεώργιος Θήρας'}, ΑΦΜ 800720400, ${SITE.GEMI ? `ΓΕΜΗ ${SITE.GEMI}, ` : ''}${SITE.PHONE ? `τηλέφωνο ${SITE.PHONE}, ` : ''}${MAIL}`;
-  const syndromi=require('./offer')({wrap,more});
+  const SELLER = `TRADE VESSEL ΙΚΕ, ${esc(SITE.ADDRESS || 'Άγιος Γεώργιος Θήρας')}, ΑΦΜ 800720400, ${SITE.GEMI ? `ΓΕΜΗ ${esc(SITE.GEMI)}, ` : ''}${SITE.PHONE ? `τηλέφωνο ${esc(SITE.PHONE)}, ` : ''}${MAIL}`;
+  const imerologio=require('./offer')({wrap,more});
+  const syndromi=require('./pricing')({wrap,more,esc,checkout});
+  const ypanaxorisi=()=>wrap(`<h1>Υπαναχώρηση</h1>
+   <p>Για να δηλώσεις υπαναχώρηση από τη συνδρομή σου, άνοιξε τη φόρμα. Θα λάβεις επιβεβαίωση με email.</p>
+   <div class="btns"><a class="btn" href="${esc(SITE.WITHDRAW_URL)}">Πατήστε εδώ για υπαναχώρηση</a></div>
+   <p>Για βοήθεια γράψε στο ${MAIL}.</p>`,'hero');
   const oroi=()=>wrap(`<h1>Όροι χρήσης</h1>
-   <p class="sub">Το Νομόσιο είναι ανεξάρτητη, δωρεάν σελίδα ενημέρωσης. Δεν είναι δημόσια υπηρεσία.</p>
+   <p class="sub">Η ανάγνωση στο Νομόσιο είναι δωρεάν. Δεν είναι δημόσια υπηρεσία.</p>
    <p>Οι επεξηγήσεις, οι υπολογισμοί και οι υπενθυμίσεις είναι ενδεικτικά. Οι νόμοι και οι προθεσμίες μπορεί να αλλάξουν. Έλεγξε την επίσημη πηγή και ζήτησε συμβουλή από ειδικό για τη δική σου υπόθεση.</p>
-   <p>Δεν υποβάλλουμε αιτήσεις, δεν έχουμε πρόσβαση σε οφειλές και δεν γίνονται αγορές ή εγγραφές. Για διόρθωση γράψε στο ${MAIL}.</p>
+   <p>Δεν υποβάλλουμε αιτήσεις και δεν έχουμε πρόσβαση σε οφειλές. Για διόρθωση γράψε στο ${MAIL}.</p>
+   ${OPEN?`<h2>Συνδρομή ενημέρωσης</h2><p>${SELLER}.</p><p><a href="${esc(SITE.TERMS_URL)}">Όροι συνδρομής και υπόδειγμα υπαναχώρησης</a> · <a href="${esc(checkout.portal)}">Διακοπή ανανέωσης</a> · <a href="/ypanaxorisi">Πατήστε εδώ για υπαναχώρηση</a></p>`:'<p>Οι συνδρομές δεν έχουν ανοίξει. Δεν γίνονται πληρωμές.</p>'}
    <p>Μπορείς να αναδημοσιεύσεις δικά μας κείμενα με αναφορά στο Νομόσιο, σύνδεσμο προς την <a href="https://creativecommons.org/licenses/by/4.0/deed.el">άδεια CC BY 4.0</a> και επισήμανση τυχόν αλλαγών. Οι εξωτερικές πηγές έχουν τους δικούς τους όρους.</p>`,'hero');
   const aporrito=()=>wrap(`<h1>Τα προσωπικά σου στοιχεία</h1>
    <p class="sub">Η αναζήτηση, οι επιλογές και ο υπολογισμός προθεσμιών γίνονται στη συσκευή σου. Δεν τα στέλνουμε σε βάση δεδομένων.</p>
-   <p>Το Νομόσιο δεν βάζει διαφημιστικά cookies ή εικονοστοιχεία παρακολούθησης. Η σελίδα φιλοξενείται στο GitHub Pages. Για λόγους ασφαλείας, το GitHub <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">καταγράφει τη διεύθυνση IP</a> κατά την επίσκεψη.</p>
+   <p>Το Νομόσιο δεν βάζει διαφημιστικά cookies ή εικονοστοιχεία παρακολούθησης. ${OPEN?`Για την πληρωμή μεταφέρεσαι στη Stripe. Δες την <a href="${esc(SITE.PRIVACY_URL)}">ενημέρωση για την επεξεργασία στοιχείων συνδρομής</a>.`:`Η σελίδα φιλοξενείται στο GitHub Pages. Για λόγους ασφαλείας, το GitHub <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">καταγράφει τη διεύθυνση IP</a> κατά την επίσκεψη.`}</p>
    <p>Τα αρχεία ημερολογίου δημιουργούνται στη συσκευή σου. Αν τα εισαγάγεις σε εφαρμογή που συγχρονίζεται, ισχύουν οι ρυθμίσεις της. Αν ανοίξεις εξωτερική πηγή, ισχύει η πολιτική της.</p>
    <p>Αν μας γράψεις, λαμβάνουμε τη διεύθυνση και το μήνυμά σου για να απαντήσουμε. Μη στέλνεις ΑΦΜ, κωδικούς, ιατρικά στοιχεία ή έγγραφα υποθέσεων.</p>
    <p>Για ερωτήσεις ή αίτημα σχετικά με τα στοιχεία σου, επικοινώνησε μαζί μας. ${SELLER}.</p>`,'hero');
-  return { syndromi, oroi, aporrito, SELLER, OPEN };
+  return { imerologio, syndromi, ypanaxorisi, oroi, aporrito, SELLER, OPEN };
 };

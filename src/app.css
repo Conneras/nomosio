@@ -330,3 +330,70 @@ input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-o
 @media(min-width:801px){.useful .side-link{font-size:1rem}}
 @media(max-width:800px){.tools .btn{flex-shrink:0}}
 @media(max-width:355px){.mast h1{letter-spacing:-.033em}.menu a{padding:0 2px}}
+
+/* Η συνδρομή έχει δική της θέση, χωρίς δεύτερο μενού. */
+.top .wrap{gap:0 16px}
+.top .menu{margin-left:auto}
+.join{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 17px;border-radius:10px;background:var(--blue);color:var(--blue-ink);font-weight:600;line-height:1.2;font-size:1.04rem;text-decoration:none}
+.join:hover{text-decoration:underline}
+.join[aria-current]{background:var(--blue-soft);color:var(--blue)}
+.pricing .wrap{max-width:860px}
+.plans-heading{text-align:center}
+.plans-heading h1{font-size:clamp(2rem,4.2vw,2.85rem)}
+.plans-heading .sub{margin:12px auto 0;max-width:550px;text-wrap:pretty;line-height:1.45}
+.prelaunch{margin:14px auto 0;color:var(--warn);font-size:1rem;font-weight:550;line-height:1.45}
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:26px 0 16px}
+.plan{display:flex;flex-direction:column;border:1px solid var(--edge);border-radius:18px;padding:clamp(20px,3vw,30px);color:var(--ink2);line-height:1.45;font-size:1.04rem}
+.plan-title{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap;min-height:33px}
+.plan-title h2{color:var(--ink);font-size:1.38rem}
+.plan .cost{margin:20px 0 6px;font-size:1.1rem;line-height:1.1;font-weight:500}
+.cost strong{color:var(--ink);font-size:clamp(2.75rem,5vw,3.55rem);font-weight:650;letter-spacing:-.04em;margin-right:3px}
+.seats{display:flex;align-items:center;gap:9px;color:var(--ink);font-weight:600;font-size:1.12rem}
+.seats svg{height:23px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.plan .btn{width:100%;margin-top:auto;gap:10px;font-size:1.06rem;padding:10px}
+.plan:has(.btn) p:last-of-type{margin-bottom:20px}
+.best{background:#1b3ca6;color:#edf2ff;border-color:#1b3ca6}
+.best .cost strong,.best .seats,.best h2{color:#fff}
+.saving{background:#ffe45c;color:#152044;font-weight:650;font-size:.95rem;line-height:1.2;padding:7px 12px;border-radius:8px}
+.best .btn{background:#fff;color:#1b3ca6;border-color:white}
+.best .btn:focus-visible{outline-color:#ffe45c}
+.best .btn:hover{background:#ffe45c;border-color:#ffe45c}
+.compare,.payment-note{font-size:1rem;color:var(--ink2);line-height:1.52;margin:9px auto 0;max-width:42rem;text-align:center;text-wrap:pretty}
+.compare b{color:var(--ink)}
+.billing-links{display:flex;align-items:center;justify-content:center;gap:0 20px;flex-wrap:wrap}
+.billing-links a,.calendar-offer a{display:inline-flex;align-items:center;min-height:44px}
+.plan-faq{max-width:680px;margin:26px auto 0}
+.plan-faq details{border-top:1px solid var(--line);margin:0;padding:4px 0}
+.plan-faq summary{width:100%;font-size:1.08rem;min-height:48px;line-height:1.35}
+.plan-faq summary::before{flex:none}
+.plan-faq .more{margin:3px 0 14px}
+.example-brand{font-weight:700;color:var(--blue);margin:0 0 10px}
+.calendar-offer{margin-top:12px}
+@media(min-width:761px){.top .wrap{min-height:68px}}
+@media(max-width:760px){
+  .top .wrap{padding:0 14px;gap:0}
+  .top .logo{min-height:56px}
+  .top .menu{order:3;flex:0 0 100%;justify-content:space-between;gap:0}
+  .top .menu a{padding:0 3px}
+  .join{font-size:.98rem;padding:8px 14px;min-height:40px}
+}
+@media(max-width:660px){
+  .pricing{padding-top:26px}
+  .pricing .wrap{padding:0 16px}
+  .plans-heading h1{font-size:clamp(1.7rem,6.9vw,2.1rem)}
+  .plans-heading .sub{font-size:1.04rem;margin-top:8px}
+  .prelaunch{font-size:.95rem;margin-top:10px}
+  .plans{grid-template-columns:1fr;margin:18px 0 12px;gap:12px}
+  .plan{padding:17px 19px;font-size:1rem;border-radius:15px}
+  .plan-title h2{font-size:1.24rem}
+  .plan-title{min-height:25px}
+  .plan .cost{margin:10px 0 0;font-size:1.03rem}
+  .plan .cost strong{font-size:2.55rem}
+  .single .cost strong{font-size:2.08rem}
+  .plan .seats{font-size:1.05rem}
+  .plan p{margin-top:7px}
+  .plan .btn{min-height:47px}
+  .plan:has(.btn) p:last-of-type{margin-bottom:14px}
+  .compare,.payment-note{font-size:.96rem;text-align:left}
+  .plan-faq{margin-top:18px}
+}

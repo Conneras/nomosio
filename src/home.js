@@ -41,6 +41,7 @@ module.exports=({moves,laws,soon,builtDay,updated,esc,lawNum,art,deadlines})=>{
     ...deadlines.map(d=>entry('/prothesmia#ypologismos-'+d.id,'Υπολογισμός προθεσμίας',d.label,d.ask+' '+d.move)),
     entry('/prothesmia#imerologio','Ημερολόγιο','Πληρωμές και δηλώσεις','ΦΠΑ πληρωμή ημέρες προθεσμίες ΕΦΚΑ σύνταξη συντάξεις ΕΝΦΙΑ δόσεις ΑΠΔ ημερομηνίες'),
     entry('/imerologio','Ημερολόγιο','Δωρεάν υπενθυμίσεις στη συσκευή','λήψη ημερολόγιο ειδοποιήσεις κινητό'),
+    entry('/syndromi','Συνδρομή','Το Νομόσιο στο email σου','τιμές πληρωμή συνδρομές μηνιαία ετήσια πακέτο ειδοποιήσεις stripe'),
     entry('/tekmiria','Θέματα','Κράτος και δημόσιο χρήμα','κυβέρνηση δικαιοσύνη κόμματα υποθέσεις υγεία σύνορα άμυνα')
   ].join('');
   const reading=`<div class="headlines">

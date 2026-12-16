@@ -27,11 +27,11 @@ const builtDay=today(),DATES=calendar(rows,builtDay).filter(d=>d.until>=builtDay
 const EV = JSON.parse(read('content/evidence.json'));
 const MOVES = JSON.parse(read('data/moves.json')).sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0));
 const browserModule=name=>`(()=>{const module={exports:{}};\n${read('content/'+name+'.js')}\nreturn module.exports;})()`;
-const CSS=read('src/app.css'), JS=`'use strict';\nconst rules=${browserModule('deadline-rules')}, profiles=${browserModule('profiles')};\n`+read('src/app.js')+'\n'+read('src/calendar-client.js');
+const CSS=read('src/app.css'), JS=`'use strict';\nconst rules=${browserModule('deadline-rules')}, profiles=${browserModule('profiles')}, ics=${browserModule('ics')};\n`+read('src/app.js')+'\n'+read('src/calendar-client.js');
 require('./tools/check-calendar')(MOVES,rows,builtDay);
 const samples=[...MOVES.map(m=>({...m,link:'/kiniseis/#mv-'+m.id})),...DATES.map(d=>({...d,link:'/prothesmia/#d-'+d.id}))]
   .filter(x=>x.until>=builtDay&&x.mail!==false)
-  .map(({id,link,until,short,gain,who,needs,skip,kind})=>({id,link,until,short,gain,who,needs,skip,kind}))
+  .map(({id,link,until,short,gain,who,needs,skip,kind,revision})=>({id,link,until,short,gain,who,needs,skip,kind,revision}))
   .sort((a,b)=>a.until.localeCompare(b.until));
 new (require('node:vm').Script)(JS, {filename:'assets/app.js'});
 const stamp = t => crypto.createHash('sha1').update(t).digest('hex').slice(0, 8);

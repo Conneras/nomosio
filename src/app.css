@@ -397,3 +397,13 @@ input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-o
   .compare,.payment-note{font-size:.96rem;text-align:left}
   .plan-faq{margin-top:18px}
 }
+
+#planner .remember{margin:14px 0 0;font-size:1rem}
+#planner .remind{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin:12px 0 6px}
+#planner .remind select{width:auto;max-width:100%;min-height:44px;background:var(--bg);color:var(--ink);font:inherit;border:1px solid var(--edge);border-radius:8px;padding:6px 10px}
+#planner .btn:disabled{opacity:.55;cursor:default}
+#planner .entry{margin-top:5px}
+#planner .entry a{margin:0;padding:10px 0 4px 34px}
+#planner .letter-preview{margin-top:12px}
+#planner .letter-preview .small{margin:8px 0}
+#planner .letter-preview [role=status]:not(.small){font-weight:600}

@@ -8,6 +8,7 @@ function pricing({wrap,more,esc,checkout}){
   const total=monthly.cost*12, saved=total-annual.cost;
   const discount=(100*saved/total).toLocaleString('el-GR',{maximumFractionDigits:1});
   const sample=news.find(x=>x.id==='ergasia-platforma')||news.find(x=>!x.until);
+  const date=new Date(sample.date+'T12:00Z').toLocaleDateString('el-GR',{timeZone:'Europe/Athens',dateStyle:'long'});
   const cta=(plan,label)=>checkout?`<a class="btn${plan==='month'?' line':''}" rel="noreferrer" href="${esc(checkout[plan])}">${label} <span aria-hidden="true">→</span></a>`:'';
   return ()=>wrap(`<div class="plans-heading">
     <h1>Το Νομόσιο <mark class="hl">στο email σου</mark></h1>
@@ -33,8 +34,9 @@ function pricing({wrap,more,esc,checkout}){
   <p class="compare"><b>${discount}% έκπτωση</b> στο ετήσιο σε σχέση με 12 μηνιαίες πληρωμές για ένα άτομο. Η δεύτερη θέση περιλαμβάνεται.</p>
   ${checkout?`<p class="payment-note">Τελικές τιμές με ΦΠΑ. Πληρώνεις στη Stripe. Αυτόματη ανανέωση με το ίδιο ποσό κάθε χρόνο ή μήνα έως τη διακοπή.</p>
   <div class="billing-links"><a href="${esc(checkout.portal)}" rel="noreferrer">Διαχείριση συνδρομής</a><a href="/ypanaxorisi">Πατήστε εδώ για υπαναχώρηση</a><a href="/oroi">Όροι συνδρομής</a></div>`:''}
+  ${checkout?'':'<p class="payment-note"><a href="/imerologio">Δοκίμασε το δωρεάν ημερολόγιο →</a></p>'}
   <div class="plan-faq">
-  ${more('Δες ένα δείγμα email',`<div class="email-example"><p class="example-brand">Νομόσιο</p><h3>${esc(sample.title)}</h3><p>${esc(sample.detail)}</p><p><strong>Τι κάνεις</strong><br>${esc(sample.action)}</p><p><a href="${esc(sample.url)}" rel="noopener noreferrer" target="_blank">${esc(sample.source)}</a></p></div>`)}
+  ${more('Δες ένα δείγμα email',`<div class="email-example"><p class="example-brand">${esc(sample.status)} · <time datetime="${esc(sample.date)}">${date}</time></p><h3>${esc(sample.title)}</h3><p><strong>Ποιον αφορά</strong><br>${esc(sample.who)}</p><p><strong>Τι αλλάζει</strong><br>${esc(sample.detail)}</p><p><strong>Τι κάνεις</strong><br>${esc(sample.action)}</p><p><a href="${esc(sample.url)}" rel="noopener noreferrer" target="_blank">${esc(sample.source)}</a></p></div>`)}
   ${more('Πώς λειτουργεί η δεύτερη θέση;',`<p>Με την ετήσια συνδρομή παίρνεις έναν σύνδεσμο πρόσκλησης. Τον στέλνεις σε ένα ακόμη άτομο, που επιβεβαιώνει το δικό του email. Οι δύο θέσεις έχουν κοινή ημερομηνία λήξης. Μόνο ο αγοραστής πληρώνει.</p>`)}
   ${more('Τι παραμένει δωρεάν;',`<p>Τα <a href="/">νέα</a>, οι <a href="/tekmiria/nomoi">νόμοι</a>, οι <a href="/kiniseis">οδηγοί</a> και το <a href="/imerologio">ημερολόγιο</a> παραμένουν δωρεάν. Η συνδρομή αφορά τις ενημερώσεις που έρχονται στο email σου.</p>`)}
   </div>`,'pricing');

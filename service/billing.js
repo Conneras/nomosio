@@ -11,7 +11,8 @@ async function validatePrices(stripe,cfg) {
     if(!p.active||!p.product?.active||p.product.metadata?.app!=='nomosio'||
       p.livemode!==(cfg.mode==='live')||p.currency!=='eur'||p.unit_amount!==plan.cost||
       p.recurring?.interval!==plan.interval||p.recurring.interval_count!==1||
-      p.recurring.usage_type!=='licensed'||p.tax_behavior==='exclusive'||p.transform_quantity)
+      p.recurring.usage_type!=='licensed'||p.tax_behavior==='exclusive'||p.transform_quantity||
+      (cfg.vat==='stripe'&&(p.tax_behavior!=='inclusive'||!p.product.tax_code)))
       throw Error('Invalid Nomosio price '+name);
   }
 }
@@ -22,7 +23,10 @@ function billing(cfg,store,stripe){
     const customer=await stripe.customers.create({email:o.email,metadata},{idempotencyKey:'nomosio-owner-'+o.id});
     run('UPDATE orders SET customer=? WHERE id=?',customer.id,o.id);
     const s=await stripe.checkout.sessions.create({
-      mode:'subscription',line_items:[{price:o.price,quantity:1}],
+      mode:'subscription',locale:'el',adaptive_pricing:{enabled:false},
+      ...(cfg.vat==='stripe'?{automatic_tax:{enabled:true},billing_address_collection:'required',
+        customer_update:{address:'auto'}}:{}),
+      line_items:[{price:o.price,quantity:1}],
       integration_identifier:'nomosio_email_qmxrvpda',
       customer:customer.id,client_reference_id:o.id,metadata,subscription_data:{metadata},
       expires_at:o.created+3300,success_url:cfg.base+'/membership/thanks',
@@ -70,10 +74,29 @@ function billing(cfg,store,stripe){
       return;
     }
     if(type==='charge.refunded')return refund(obj);
+    if(type==='checkout.session.async_payment_failed'){
+      const pending=get("SELECT * FROM orders WHERE state='pending' AND checkout=?",obj.id);
+      if(!pending||pending.customer!==id(obj.customer)||obj.metadata?.order!==pending.id)return;
+      // Do not invite a second purchase while Stripe could still retry the first one.
+      enqueue('unpaid:'+pending.id,pending.email,'Νομόσιο • Η πληρωμή δεν ολοκληρώθηκε',
+        'Η συνδρομή δεν ενεργοποιήθηκε. Γράψε στο '+support+' με τον αριθμό '+pending.id+
+        ' πριν προσπαθήσεις ξανά.');
+      return;
+    }
     if(!initial&&!change&&!invoice)return;
     const sub=initial?id(obj.subscription):invoice?invoiceSub(obj):obj.id;
     if(!sub)return;
     const o=initial?order(obj.client_reference_id||''):get('SELECT * FROM orders WHERE sub=?',sub);
+    // Events can arrive out of order. An invoice alone never grants access.
+    if(!o&&type==='invoice.paid'&&id(obj.customer)){
+      const pending=get("SELECT * FROM orders WHERE state='pending' AND customer=?",id(obj.customer));
+      if(!pending?.checkout)return;
+      const session=await stripe.checkout.sessions.retrieve(pending.checkout);
+      if(session.livemode===live&&session.status==='complete'&&session.payment_status==='paid'&&
+        id(session.subscription)===sub&&id(session.invoice)===obj.id&&session.id===pending.checkout)
+        return apply({...event,type:'checkout.session.completed',data:{object:session}});
+      return;
+    }
     if(!o||['canceled','refunded'].includes(o.state))return;
     if(initial&&(o.sub||o.checkout!==obj.id||o.customer!==id(obj.customer)||obj.mode!=='subscription'||obj.payment_status!=='paid'||
       obj.metadata?.app!=='nomosio'||obj.metadata.order!==o.id||obj.currency!=='eur'||
@@ -88,6 +111,8 @@ function billing(cfg,store,stripe){
       bill?.id&&bill.status==='paid'&&bill.currency==='eur'&&bill.amount_paid===plans[o.plan].cost&&
       invoiceSub(bill)===s.id&&id(bill.customer)===s.customer.id&&
       s.status==='active'&&item.current_period_end>now();
+    if(initial&&(!bill?.id||s.status==='incomplete'||['open','draft'].includes(bill.status)))
+      throw Error('Stripe payment is still settling');
     if(initial&&(!valid||s.customer.email?.toLowerCase()!==o.email||id(obj.invoice)!==bill.id))return;
     atomic(()=>{
       if(!run('INSERT OR IGNORE INTO events VALUES (?)',event.id).changes)return;

@@ -8,7 +8,7 @@ const nodemailer=require('nodemailer');
 const Stripe=require('stripe');
 const {createApp,valid}=require('./app');
 const {open,today}=require('./store');
-const {validatePrices}=require('./billing');
+const {providerConfig,checkProvider}=require('./preflight');
 const site=require('../content/site');
 const {support}=require('../content/subscription');
 const gate=require('../src/billing');
@@ -25,16 +25,14 @@ function config(env,stage) {
   const port=Number(env.PORT||4300);
   const allow=(env.QA_RECIPIENTS||'').toLowerCase().split(',').map(x=>x.trim());
   if(test&&(!allow.every(valid)||allow.length>4))throw Error('QA recipients required');
-  const key=need('STRIPE_SECRET_KEY',test?/^[sr]k_test_/:/^[sr]k_live_/);
+  const provider=providerConfig(env,mode);
   const secret=need('STRIPE_WEBHOOK_SECRET',/^whsec_/);
-  const portal=need('STRIPE_PORTAL_CONFIGURATION',/^bpc_/);
-  const prices={month:need('PRICE_MONTH',/^price_/),year:need('PRICE_YEAR',/^price_/)};
   const base=test?'http://127.0.0.1:'+port:'https://nomosio.gr';
   const digests=site.DIGESTS_APPROVED===true&&env.NOMOSIO_DIGESTS==='approved';
   if(!test&&!digests)throw Error('Fulfilment is closed');
   const state=need('NOMOSIO_STATE',/^\//);
   if(path.resolve(state).startsWith(path.resolve(__dirname,'..')+path.sep))throw Error('Keep state outside the project');
-  return {mode,base,port,key,secret,portal,prices,digests,state,allow,operator:test?allow[0]:support,
+  return {...provider,base,port,secret,digests,state,allow,operator:test?allow[0]:support,
     proxy:!test,password:need('SMTP_PASSWORD',/\S/)};
 }
 function stageSite(stage,env){
@@ -51,11 +49,7 @@ async function start(){
   process.on('exit',()=>fs.rmSync(stage,{recursive:true,force:true}));
   const cfg=config(process.env,stage);
   const stripe=new Stripe(cfg.key);
-  await validatePrices(stripe,cfg);
-  const portal=await stripe.billingPortal.configurations.retrieve(cfg.portal);
-  if(!portal.active||portal.livemode!==(cfg.mode==='live')||!portal.features.subscription_cancel.enabled||
-    portal.features.subscription_cancel.mode!=='at_period_end'||portal.features.subscription_update.enabled||
-    portal.features.customer_update.enabled)throw Error('Check Nomosio portal configuration');
+  await checkProvider(stripe,cfg);
   const smtp=nodemailer.createTransport({host:'smtp.hostinger.com',port:465,secure:true,
     auth:{user:support,pass:cfg.password},disableFileAccess:true,disableUrlAccess:true});
   await smtp.verify();

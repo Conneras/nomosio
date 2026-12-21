@@ -13,7 +13,7 @@ const {createApp}=require('../app');
 const {open,now,today,random}=require('../store');
 const gate=require('../../src/billing');
 const owner='owner@example.invalid',guest='guest@example.invalid';
-const env={NOMOSIO_MODE:'test',NOMOSIO_QA:'private',PRICE_MONTH:'price_month',PRICE_YEAR:'price_year',
+const env={NOMOSIO_MODE:'test',STRIPE_ACCOUNT_ID:'acct_Example',NOMOSIO_VAT:'external',NOMOSIO_QA:'private',PRICE_MONTH:'price_month',PRICE_YEAR:'price_year',
   STRIPE_SECRET_KEY:'sk_test_'+random(),STRIPE_WEBHOOK_SECRET:'whsec_'+random(),STRIPE_PORTAL_CONFIGURATION:'bpc_example',
   QA_RECIPIENTS:[owner,guest].join(','),NOMOSIO_STATE:os.tmpdir(),SMTP_PASSWORD:random()};
 const cfg=config(env,'temp');
@@ -25,7 +25,7 @@ async function fixture(t){
   const stripe={
     webhooks:Stripe.webhooks,
     customers:{create:async x=>(customer={id:'cus_1',...x})},
-    checkout:{sessions:{retrieve:async()=>({...session,status:'open',url:'https://checkout.stripe.com/c/pay/cs_1',livemode:false}),create:async x=>{request=x;return {id:'cs_1',url:'https://checkout.stripe.com/c/pay/cs_1',livemode:false}}}},
+    checkout:{sessions:{retrieve:async()=>({...session,status:session.status||'open',url:'https://checkout.stripe.com/c/pay/cs_1',livemode:false}),create:async x=>{request=x;return {id:'cs_1',url:'https://checkout.stripe.com/c/pay/cs_1',livemode:false}}}},
     subscriptions:{retrieve:async sub=>{assert.equal(sub,current.id);return current}},
     invoicePayments:{list:async x=>({data:[{invoice:x.payment.payment_intent.replace('pi_','in_')}]})},
     billingPortal:{sessions:{create:async x=>{portal=x;return {url:'https://billing.stripe.com/p/session'}}}}
@@ -45,7 +45,7 @@ async function fixture(t){
     const signature=stripe.webhooks.generateTestHeaderString({payload,secret:options.bad?'invalid':c.secret});
     const result=await fetch(c.base+'/membership/webhook',{method:'POST',body:payload,
       headers:{'content-type':'application/json','stripe-signature':signature}});
-    assert.equal(result.status,options.bad?400:200);
+    assert.equal(result.status,options.bad?400:options.expected||200);
   }
   async function buy(plan){
     const route='/membership/buy?plan='+plan;
@@ -293,4 +293,47 @@ test('A pending invitation cannot confirm after owner cancellation',async t=>{
   await f.hook('customer.subscription.deleted',current);
   assert.equal((await f.post(link)).status,400);
   assert.equal(f.state().guest,null);
+});
+
+test('Delayed Checkout event recovers via a paid invoice and verified Stripe session',async t=>{
+  const f=await fixture(t),{session,bill}=await f.buy('year');
+  await f.hook('invoice.paid',bill);
+  assert.equal(f.state().state,'pending');
+  session.status='complete';
+  await f.hook('invoice.paid',{...bill,id:'in_other'});
+  assert.equal(f.state().state,'pending');
+  await f.hook('invoice.paid',bill);
+  assert.equal(f.state().state,'active');
+  await f.hook('checkout.session.completed',session);
+  assert.equal(f.mails().length,2);
+  await f.invite();
+});
+test('Delayed-payment failure is reported once and never activates a seat',async t=>{
+  const f=await fixture(t),{session}=await f.buy('month');
+  session.payment_status='unpaid';
+  await f.hook('checkout.session.async_payment_failed',session);
+  await f.hook('checkout.session.async_payment_failed',session);
+  assert.match(f.latest().subject,/δεν ολοκληρώθηκε/);
+  assert.equal(f.mails().length,2);
+  assert.equal(f.db.active(f.state()),false);
+});
+test('Checkout paid before Stripe invoice settles requests redelivery, then activates once',async t=>{
+  const f=await fixture(t),{session,bill}=await f.buy('month');
+  bill.status='open';
+  await f.hook('checkout.session.completed',session,{id:'evt_later',expected:503});
+  assert.equal(f.state().state,'pending');
+  bill.status='paid';
+  await f.hook('checkout.session.completed',session,{id:'evt_later'});
+  assert.equal(f.state().state,'active');
+  assert.equal(f.mails().length,2);
+});
+test('Stripe Tax is explicit, collects the billing address and keeps displayed currency',async t=>{
+  const f=await fixture(t);
+  f.c.vat='stripe';
+  const {session}=await f.buy('month');
+  assert.equal(session.locale,'el');
+  assert.deepEqual(session.automatic_tax,{enabled:true});
+  assert.equal(session.customer_update.address,'auto');
+  assert.equal(session.billing_address_collection,'required');
+  assert.equal(session.adaptive_pricing.enabled,false);
 });

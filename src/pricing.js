@@ -4,6 +4,7 @@ const news=require('../content/news.json');
 const eur=n=>new Intl.NumberFormat('el-GR',{maximumFractionDigits:2}).format(n/100)+' €';
 
 function pricing({wrap,more,esc,checkout}){
+  const {cadence}=require('../content/subscription');
   const annual=plans.year,monthly=plans.month;
   const total=monthly.cost*12, saved=total-annual.cost;
   const discount=(100*saved/total).toLocaleString('el-GR',{maximumFractionDigits:1});
@@ -12,8 +13,8 @@ function pricing({wrap,more,esc,checkout}){
   const cta=(plan,label)=>checkout?`<a class="btn${plan==='month'?' line':''}" rel="noreferrer" href="${esc(checkout[plan])}">${label} <span aria-hidden="true">→</span></a>`:'';
   return ()=>wrap(`<div class="plans-heading">
     <h1>Το Νομόσιο <mark class="hl">στο email σου</mark></h1>
-    <p class="sub">Τι αλλάζει, ποιον αφορά και τι κάνεις. Με την πηγή και τις προθεσμίες που πλησιάζουν.</p>
-    ${checkout?'':'<p class="prelaunch">Οι εγγραφές δεν έχουν ανοίξει ακόμη. Δεν γίνονται χρεώσεις.</p>'}
+    <p class="sub">Τι αλλάζει, ποιον αφορά και τι κάνεις. ${esc(cadence)}</p>
+    ${checkout?.test?'<p class="prelaunch">ΔΟΚΙΜΗ • Καμία πραγματική χρέωση.</p>':checkout?'':'<p class="prelaunch">Οι εγγραφές δεν έχουν ανοίξει ακόμη. Δεν γίνονται χρεώσεις.</p>'}
   </div>
   <div class="plans">
     <article class="plan best" aria-labelledby="annual">
@@ -33,11 +34,11 @@ function pricing({wrap,more,esc,checkout}){
   </div>
   <p class="compare"><b>${discount}% έκπτωση</b> στο ετήσιο σε σχέση με 12 μηνιαίες πληρωμές για ένα άτομο. Η δεύτερη θέση περιλαμβάνεται.</p>
   ${checkout?`<p class="payment-note">Τελικές τιμές με ΦΠΑ. Πληρώνεις στη Stripe. Αυτόματη ανανέωση με το ίδιο ποσό κάθε χρόνο ή μήνα έως τη διακοπή.</p>
-  <div class="billing-links"><a href="${esc(checkout.portal)}" rel="noreferrer">Διαχείριση συνδρομής</a><a href="/ypanaxorisi">Πατήστε εδώ για υπαναχώρηση</a><a href="/oroi">Όροι συνδρομής</a></div>`:''}
+  <div class="billing-links"><a href="${esc(checkout.portal)}" rel="noreferrer">Διαχείριση συνδρομής</a><a href="/membership/withdraw">Πατήστε εδώ για υπαναχώρηση</a><a href="/oroi">Όροι συνδρομής</a></div>`:''}
   ${checkout?'':'<p class="payment-note"><a href="/imerologio">Δοκίμασε το δωρεάν ημερολόγιο →</a></p>'}
   <div class="plan-faq">
   ${more('Δες ένα δείγμα email',`<div class="email-example"><p class="example-brand">${esc(sample.status)} · <time datetime="${esc(sample.date)}">${date}</time></p><h3>${esc(sample.title)}</h3><p><strong>Ποιον αφορά</strong><br>${esc(sample.who)}</p><p><strong>Τι αλλάζει</strong><br>${esc(sample.detail)}</p><p><strong>Τι κάνεις</strong><br>${esc(sample.action)}</p><p><a href="${esc(sample.url)}" rel="noopener noreferrer" target="_blank">${esc(sample.source)}</a></p></div>`)}
-  ${more('Πώς λειτουργεί η δεύτερη θέση;',`<p>Με την ετήσια συνδρομή παίρνεις έναν σύνδεσμο πρόσκλησης. Τον στέλνεις σε ένα ακόμη άτομο, που επιβεβαιώνει το δικό του email. Οι δύο θέσεις έχουν κοινή ημερομηνία λήξης. Μόνο ο αγοραστής πληρώνει.</p>`)}
+  ${more('Πώς λειτουργεί η δεύτερη θέση;',`<p>Με την ενεργοποίηση της ετήσιας συνδρομής θα πάρεις έναν σύνδεσμο πρόσκλησης. Τον στέλνεις σε ένα ακόμη άτομο, που επιβεβαιώνει το δικό του email. Οι δύο θέσεις έχουν κοινή ημερομηνία λήξης. Μόνο ο αγοραστής πληρώνει.</p>`)}
   ${more('Τι παραμένει δωρεάν;',`<p>Τα <a href="/">νέα</a>, οι <a href="/tekmiria/nomoi">νόμοι</a>, οι <a href="/kiniseis">οδηγοί</a> και το <a href="/imerologio">ημερολόγιο</a> παραμένουν δωρεάν. Η συνδρομή αφορά τις ενημερώσεις που έρχονται στο email σου.</p>`)}
   </div>`,'pricing');
 }

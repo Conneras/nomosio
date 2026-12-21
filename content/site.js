@@ -1,15 +1,17 @@
 /* Ρυθμίσεις και κείμενα που αλλάζουν συχνά. Όλα τα άλλα στοιχεία: content/evidence.json, data/moves.json */
 module.exports = {
-  updated: '2026-12-16',
+  updated: '2026-12-21',
 
   SALES_APPROVED: false,
   FULFILLMENT_TESTED: false,
-  WITHDRAW_URL: '',
-  TERMS_URL: '',
-  PRIVACY_URL: '',
-  ADDRESS: '',   // οδός, αριθμός, ΤΚ, πόλη
+  LEGAL_APPROVED: false,
+  DIGESTS_APPROVED: false,
+  WITHDRAW_URL: '/membership/withdraw',
+  TERMS_URL: '/oroi/#subscription',
+  PRIVACY_URL: '/aporrito/#subscription',
+  ADDRESS: 'Θέση Άγιος Γεώργιος Θαλασσίτης, 847 03 Θήρα',   // οδός, αριθμός, ΤΚ, πόλη
   PHONE: '',
-  GEMI: '',
+  GEMI: '138284038000',
 
   gov: require('./government.js'),
 

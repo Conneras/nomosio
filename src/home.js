@@ -35,8 +35,9 @@ module.exports=({moves,laws,soon,builtDay,updated,esc,lawNum,art,deadlines})=>{
     </div></details>`;
   const entry=(href,kind,title,terms='',row={})=>`<li${end(row)} data-words="${esc(terms)}"><a href="${href}"><span>${esc(kind)}</span><b>${esc(title)}</b></a></li>`;
   const index=[
+    entry('/kiniseis','Δικαιώματα','Έξυπνες Κινήσεις','έξυπνη κίνηση δικαιώματα τρία βήματα'),
     ...news.map(n=>entry('#nea-'+n.id,n.status,n.title,[n.keywords,n.lead,n.source,n.who,n.detail,n.action].join(' '),n)),
-    ...moves.filter(m=>!m.until||m.until>=builtDay).map(m=>entry('/kiniseis#mv-'+m.id,'Οδηγός',m.short,[m.title,m.law,m.gain,...m.who,m.id].join(' '),m)),
+    ...moves.filter(m=>!m.until||m.until>=builtDay).map(m=>entry('/kiniseis#mv-'+m.id,m.keywords?.includes('παραθυράκι')?'Παραθυράκι':'Οδηγός',m.short,[m.title,m.law,m.gain,m.keywords,...m.who,m.id].join(' '),m)),
     ...laws.map(l=>entry('/tekmiria/nomoi#law-'+lawNum(l.num).join('-'),l.num.split(' · ')[0],l.t,[l.s,...(l.facts||[])].join(' '))),
     ...deadlines.map(d=>entry('/prothesmia#ypologismos-'+d.id,'Υπολογισμός προθεσμίας',d.label,d.ask+' '+d.move)),
     entry('/prothesmia#imerologio','Ημερολόγιο','Πληρωμές και δηλώσεις','ΦΠΑ πληρωμή ημέρες προθεσμίες ΕΦΚΑ σύνταξη συντάξεις ΕΝΦΙΑ δόσεις ΑΠΔ ημερομηνίες'),

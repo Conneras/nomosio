@@ -1,17 +1,13 @@
-/* Μόνο δημόσια στοιχεία της έκδοσης. Κανένα κλειδί Stripe στον browser. */
-const {plans}=require('../content/profiles');
-const payment=/^https:\/\/buy\.stripe\.com\/[a-zA-Z0-9]{12,100}$/;
-const portal=/^https:\/\/billing\.stripe\.com\/p\/login\/[a-zA-Z0-9]{12,100}$/;
+// Μόνο η ιδιωτική δοκιμή ή η εγκεκριμένη εμπορική έκδοση δείχνει κουμπιά.
 function billing(site,env=process.env){
- if(!site.SALES_APPROVED)return null;
- if(env.GITHUB_WORKFLOW_REF?.includes('/.github/workflows/pages.yml@')||env.GITHUB_PAGES==='true')throw Error('Το GitHub Pages σερβίρει μόνο την ενημερωτική έκδοση.');
- const config=JSON.parse(env.NOMOSIO_CHECKOUT||'{}');
- if(!payment.test(config.year)||!payment.test(config.month)||config.year===config.month||
-    !portal.test(config.portal)||config.mode!=='live'||
-    !['year','month'].every(k=>config[k+'Cents']===plans[k].cost)||
-    ![site.ADDRESS,site.PHONE,site.GEMI,site.WITHDRAW_URL,site.TERMS_URL,site.PRIVACY_URL].every(x=>typeof x==='string'&&x.trim())||
-    ![site.WITHDRAW_URL,site.TERMS_URL,site.PRIVACY_URL].every(x=>/^https:\/\/(?:[a-z0-9-]+\.)?nomosio\.gr\/[a-zA-Z0-9_/-]+$/.test(x))||
-    site.FULFILLMENT_TESTED!==true)throw Error('Ελλιπής ρύθμιση Stripe, πωλητή ή ενεργοποίησης συνδρομών.');
- return {year:config.year,month:config.month,portal:config.portal};
+ const mode=env.NOMOSIO_MODE;
+ if(!mode||mode==='off')return null;
+ if(!['test','live'].includes(mode)||env.GITHUB_ACTIONS==='true'||env.GITHUB_PAGES==='true'||env.GITHUB_WORKFLOW_REF)
+   throw Error('Η εμπορική έκδοση δεν εκτελείται στο GitHub Pages.');
+ if(mode==='test'&&(!env.NOMOSIO_STAGE||env.NOMOSIO_QA!=='private'))throw Error('Απαιτείται ιδιωτικό περιβάλλον δοκιμής.');
+ if(mode==='live' && !(site.SALES_APPROVED===true&&site.FULFILLMENT_TESTED===true&&site.LEGAL_APPROVED===true&&env.NOMOSIO_SALES==='approved'&&
+   [site.ADDRESS,site.PHONE,site.GEMI].every(x=>x?.trim())&&/^\+30\d{10}$/.test(site.PHONE.replace(/\s/g,''))))
+   throw Error('Οι πληρωμές παραμένουν κλειστές.');
+ return {test:mode==='test',month:'/membership/buy?plan=month',year:'/membership/buy?plan=year',portal:'/membership/manage'};
 }
 module.exports=billing;

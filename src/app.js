@@ -4,7 +4,7 @@ const athens=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Athens'}).for
 const today=athens();
 const removeExpired=()=>{
  document.querySelectorAll('[data-until]').forEach(el=>{
-  if(el.dataset.until<today)(el.closest("article.item")||el).remove();
+  if(el.dataset.until<today)(el.hasAttribute('data-notice')?el:el.closest('article.item')||el).remove();
  });
  document.querySelectorAll('[data-hide-empty]').forEach(box=>{box.hidden=!box.querySelector('[data-until]')});
 };
@@ -18,7 +18,7 @@ if (who) {
   const count = document.getElementById('count');
   who.hidden = false;
   const find = document.getElementById('find');
-  const words = new Map(find ? items.map(it => [it, plain(it.textContent)]) : []);
+  const words = new Map(find ? items.map(it => [it, plain(it.textContent+' '+(it.dataset.words||''))]) : []);
   let pick = '';
   const show = () => {
     const ask = find ? plain(find.value).split(/\s+/).filter(Boolean) : [];

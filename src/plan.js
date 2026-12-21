@@ -2,6 +2,20 @@
 (()=>{
  const box=document.getElementById('my-plan');
  if(!box)return;
+ for(const button of document.querySelectorAll('.copy-letter')){
+   button.hidden=false;
+   button.onclick=async()=>{
+     const letter=button.previousElementSibling;
+     try{
+       await navigator.clipboard.writeText(letter.textContent);
+       button.textContent='Αντιγράφηκε';
+     }catch{
+       const range=document.createRange(),selection=window.getSelection();
+       range.selectNodeContents(letter);selection.removeAllRanges();selection.addRange(range);
+       button.textContent='Επίλεξε «Αντιγραφή» στη συσκευή σου';
+     }
+   };
+ }
  const key='nomosio.moves.v1',active=new Map(),list=box.querySelector('ul');
  const items=[...document.querySelectorAll('.item[id^="mv-"]')].map(card=>({
    id:card.id,card,title:card.querySelector('h3').textContent,
@@ -76,6 +90,7 @@
      const states=checklist(m);
      text.push(m.title,notes.get(m.id)||'',m.card.querySelector('.tag')?.textContent||'',...m.steps.map((li,i)=>(states[i]?'[x] ':'[ ] ')+li.textContent),
        m.card.querySelector('.warnbox').textContent,m.card.querySelector('.src').textContent,
+       ...(m.card.querySelector('.letter')?['Υπόδειγμα · συμπλήρωσε τις αγκύλες',m.card.querySelector('.letter').textContent]:[]),
        ...new Set([...m.card.querySelectorAll('a[href^="https:"]')].map(a=>a.href)),
        'https://nomosio.gr/kiniseis/#'+m.id,'');
    }

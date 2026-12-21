@@ -15,7 +15,7 @@ if(dl){
  const update=()=>{
    const cur=rules.variants[rule.value][variant.value];
    date.disabled=!cur[1];date.parentElement.hidden=date.disabled;out.hidden=true;
-   get('dlask').textContent=({will:'Πότε δημοσιεύτηκε η διαθήκη;',service:'Πότε έγινε η νόμιμη επίδοση;'})[cur[3]]||
+   get('dlask').textContent=({will:'Πότε δημοσιεύτηκε η διαθήκη;',withdrawn:'Πότε δήλωσες την υπαναχώρηση στον πωλητή;',service:'Πότε έγινε η νόμιμη επίδοση;'})[cur[3]]||
     (rule.value==='apolysi'&&variant.value==='1'?'Πότε έγινε απαιτητή η αποζημίωση;':rule.selectedOptions[0].dataset.ask);
    dl.querySelector('button').textContent=date.disabled?'Δες τι να προσέξεις':'Υπολόγισε ενδεικτικά';
  };
@@ -39,11 +39,13 @@ if(dl){
    if(!date.disabled&&date.value>athens())return void add(out,'p','Η ημερομηνία είναι στο μέλλον. Έλεγξέ την.');
    const end=rules.measure(rule.value,variant.value,date.value);
    if(end){
-     add(out,'p','Ενδεικτική ημερομηνία για την επιλογή σου');
+     const returns=rule.value==='epistrofi-agoras';
+     add(out,'p',returns?'14η ημερολογιακή ημέρα για '+(variant.value==='0'?'τη δήλωση':'την αποστολή'):'Ενδεικτική ημερομηνία για την επιλογή σου');
      add(out,'p',display(end)).className='bigday';
-     add(out,'p',end<athens()?'Η ημερομηνία πέρασε. Ζήτησε αμέσως συμβουλή.':'Επιβεβαίωσε την αφετηρία, τις ειδικές αργίες και τη διαδικασία πριν βασιστείς στο αποτέλεσμα.');
+     if(returns)add(out,'p',(end<athens()?'Η 14η ημέρα πέρασε. Έλεγξε αμέσως την περίπτωσή σου. ':'Μην περιμένεις την τελευταία ημέρα. ')+'Δεν προσθέτουμε παράταση στον υπολογισμό. Αν η προθεσμία λήγει Σάββατο, Κυριακή ή αργία, έλεγξε ποια είναι η επόμενη εργάσιμη.');
+     else add(out,'p',end<athens()?'Η ημερομηνία πέρασε. Ζήτησε αμέσως συμβουλή.':'Επιβεβαίωσε την αφετηρία, τις ειδικές αργίες και τη διαδικασία πριν βασιστείς στο αποτέλεσμα.');
      if(end>athens()){const b=add(out,'button','Λήψη για το ημερολόγιο (.ics)');b.className='clear';b.onclick=()=>download(end,rule.value+'-'+variant.value)}
-   }else add(out,'p','Χρειάζεται ατομικός έλεγχος. Ζήτησε άμεσα συμβουλή.');
+   }else add(out,'p',rule.value==='epistrofi-agoras'?'Δεν εφαρμόζεται αυτόματα το δεκατετραήμερο. Για ελαττωματικό προϊόν εξέτασε τη νόμιμη εγγύηση. Για αγορά από ιδιώτη έλεγξε τους όρους της συναλλαγής.':'Χρειάζεται ατομικός έλεγχος. Ζήτησε άμεσα συμβουλή.');
    add(out,'p',o.note);
    const a=add(out,'a','Βήματα και πηγές');a.href=location.protocol==='file:'?'../kiniseis/index.html#mv-'+o.move :'/kiniseis/#mv-'+o.move;
  };

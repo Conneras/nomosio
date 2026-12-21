@@ -122,7 +122,7 @@ const ART = {
 const wide = m => m.who.includes('όλοι') ? 0 : m.who.includes('οδηγός') ? 1 : m.who.includes('μισθωτός') ? 2 : m.who.includes('ενοικιαστής') ? 3 : 4;
 const upcoming = datedMoves.filter(m => m.until).sort((a, b) => a.until < b.until ? -1 : a.until > b.until ? 1 : wide(a) - wide(b));
 const soon = upcoming.filter(m=>m.until>=today() && m.kind!=='check');
-const home=()=>require('./src/home')({moves:MOVES,tools:available,laws:EV.LAWS,soon,builtDay,updated:SITE.updated,esc,lawNum,art:ART.paper,deadlines:DEADLINES});
+const home=()=>require('./src/home')({moves:MOVES,tools:available,payments:DATES.filter(d=>d.kind==='payment'),laws:EV.LAWS,soon,builtDay,updated:SITE.updated,esc,lawNum,art:ART.paper,deadlines:DEADLINES});
 
 /* ── Τι δικαιούμαι ──────────────────────────────────────────────────── */
 const WHO = [['', 'Όλα'], ['υποψήφιος','Υποψήφιος ΓΕΛ'], ['ιδιώτης','Ιδιώτης'], ['άνεργος','Άνεργος'], ['αιτών θέρμανσης','Θέρμανση'], ['μισθωτός', 'Μισθωτός'], ['ελεύθερος επαγγελματίας', 'Ελεύθερος επαγγελματίας'], ['επιχείρηση', 'Έχω επιχείρηση'], ['αγρότης', 'Αγρότης'], ['συνταξιούχος', 'Συνταξιούχος'],
@@ -136,17 +136,20 @@ function moveItem(m) {
   return `<article class="item" id="mv-${esc(m.id)}" data-words="Έξυπνες Κινήσεις ${esc(m.keywords||'')}" data-who="${esc(m.who.join('|'))}">${m.until ? `<span class="tag w" data-until="${m.until}">${m.kind==="check"?"Έλεγχος":"Έως"} ${day(m.until)}</span>` : ''}
     <h3>${esc(m.short)}</h3><p>${esc(m.gain)}</p>
     ${tool?`<a class="try" href="/parathyraki/#${tool.id}">Παραθυράκι · ${esc(tool.title)} →</a>`:''}
+    ${DEADLINES.filter(d=>d.move===m.id&&variants[d.id].some(v=>v[1])).map(d=>`<a class="try" href="/prothesmia/#ypologismos-${d.id}">Υπολόγισε την προθεσμία · ${esc(d.label)} →</a>`).join('')}
     <button class="pick clear" type="button" hidden>+ Στο πλάνο μου</button>
     ${notice?`<p data-notice data-until="${notice.until}">${esc(notice.gain)} ${ext(notice.deadline.sourceUrl,'ΑΑΔΕ')}</p>`:''}
     ${m.id.startsWith('prosopikos-voithos')?`<button type="button" class="clear" data-local="${m.until}">Υπενθύμιση νέας αίτησης στη συσκευή</button><br><button type="button" class="clear" data-local="2026-12-31">Υπενθύμιση συναίνεσης στη συσκευή</button>`:''}
     ${more('Δες τα 3 βήματα', `<ol class="actions">${m.todo.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
       <p class="warnbox"><b>Πρόσεξε:</b> ${esc(m.watchShort)}</p>
-      ${https(m.actionUrl) ? `<div class="btns"><a class="btn" href="${esc(m.actionUrl)}" target="_blank" rel="noopener">Άνοιξε την επίσημη σελίδα</a></div>` : ''}
+      ${https(m.actionUrl) ? `<div class="btns"><a class="btn" href="${esc(m.actionUrl)}" target="_blank" rel="noopener">${esc(m.actionLabel||'Άνοιξε την επίσημη σελίδα')}</a></div>` : ''}
+      ${m.fallback&&https(m.fallback.url)?`<p>${ext(m.fallback.url,esc(m.fallback.label))}</p>`:''}
+      ${m.template?`<details class="deep"><summary>${esc(m.templateTitle)}</summary><p>Συμπλήρωσε τις αγκύλες στο δικό σου μήνυμα. Το Νομόσιο δεν στέλνει τίποτα για σένα.</p><p class="letter">${esc(m.template)}</p><button class="clear copy-letter" type="button" aria-live="polite" hidden>Αντιγραφή κειμένου</button></details>`:''}
       <details class="deep"><summary>Όροι και εξαιρέσεις</summary><p>${esc(m.benefit)}</p><ul>${m.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
       ${notice?`<div data-notice data-until="${notice.until}"><b>Για την πληρωμή του 2026</b><ul>${notice.details.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>`: ''}
       ${dl ? `<p><b>Μέχρι πότε:</b> ${esc(dl.text)} ${https(dl.sourceUrl) ? ext(dl.sourceUrl, 'Πηγή') : ''}</p>` : ''}
       ${m.watchOut ? `<p><b>Πρόσεξε ακόμη:</b> ${esc(m.watchOut)}</p>` : ''}</details>
-      <p class="src">Νόμος: ${esc(m.law)}. Ελέγχθηκε στις ${day(m.checkedOn)}. Πηγές: ${m.sources.map(s => https(s.url) ? ext(s.url, esc(s.title)) : esc(s.title)).join(' · ')}</p>`)}
+      <p class="src">Νομική βάση ή επίσημη ανακοίνωση · ${esc(m.law.replace(/\.$/,''))}. Ελέγχθηκε στις ${day(m.checkedOn)}. Πηγές: ${m.sources.map(s => https(s.url) ? ext(s.url, esc(s.title)) : esc(s.title)).join(' · ')}</p>`)}
   </article>`;
 }
 const routes=require('./content/routes').map(r=>({...r,steps:r.steps.map(([id,note])=>{

@@ -6,7 +6,7 @@ const statuses = ['Νόμος','Ανακοίνωση','Εξαγγελία','Αι
 const months = 'Ιαν Φεβ Μαρ Απρ Μαΐ Ιουν Ιουλ Αυγ Σεπ Οκτ Νοε Δεκ'.split(' ');
 const icon = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 6 6"/></svg>';
 
-module.exports=({moves,tools,laws,soon,builtDay,updated,esc,lawNum,art,deadlines})=>{
+module.exports=({moves,tools,payments,laws,soon,builtDay,updated,esc,lawNum,art,deadlines})=>{
   const ids=new Set();
   for(const n of NEWS){
     const u=new URL(n.url);
@@ -37,7 +37,8 @@ module.exports=({moves,tools,laws,soon,builtDay,updated,esc,lawNum,art,deadlines
   const index=[
     entry('/kiniseis','Δικαιώματα','Έξυπνες Κινήσεις','έξυπνη κίνηση δικαιώματα τρία βήματα'),
     entry('/parathyraki/','Εργαλεία','Παραθυράκι','Υπολογισμός σύγκριση σεναρίων'),
-    ...tools.map(t=>entry('/parathyraki/#'+t.id,'Παραθυράκι',t.title,[t.label,t.teaser,t.rule].join(' '),moves.find(m=>m.id===t.move))),
+    ...payments.map(d=>entry('/prothesmia/#d-'+d.id,'Πληρωμή · '+shortDate(d.until),d.short,[d.gain,...d.who,...(d.needs||[])].join(' '),d)),
+    ...tools.map(t=>entry('/parathyraki/#'+t.id,'Παραθυράκι',t.title,[t.label,t.teaser,t.rule,moves.find(m=>m.id===t.move)?.keywords].join(' '),moves.find(m=>m.id===t.move))),
     ...news.map(n=>entry('#nea-'+n.id,n.status,n.title,[n.keywords,n.lead,n.source,n.who,n.detail,n.action].join(' '),n)),
     ...moves.filter(m=>!m.until||m.until>=builtDay).map(m=>entry('/kiniseis#mv-'+m.id,'Οδηγός',m.short,[m.title,m.law,m.gain,m.keywords,...m.who,m.id].join(' '),m)),
     ...laws.map(l=>entry('/tekmiria/nomoi#law-'+lawNum(l.num).join('-'),l.num.split(' · ')[0],l.t,[l.s,...(l.facts||[])].join(' '))),
@@ -58,8 +59,14 @@ module.exports=({moves,tools,laws,soon,builtDay,updated,esc,lawNum,art,deadlines
         <time datetime="${m.until}" aria-label="${shortDate(m.until,'long')}"><b>${+m.until.slice(-2)}</b> ${months[+m.until.slice(5,7)-1]}</time>
         <span>${esc(m.short)}</span></a></li>`).join('')}</ul>
     </div>
+    <details class="payouts" data-hide-empty>
+      <summary>Πότε πληρώνομαι;</summary>
+      <ul class="near">${payments.map(d=>`<li${end(d)}><a href="/prothesmia/#d-${d.id}">
+        <time datetime="${d.until}"><b>${+d.until.slice(-2)}</b> ${months[+d.until.slice(5,7)-1]} ${d.until.slice(0,4)}</time>
+        <span>${esc(d.short)}</span></a></li>`).join('')}</ul>
+    </details>
     <a class="more-dates" href="/prothesmia#imerologio">Πληρωμές και δηλώσεις →</a>
-    <div class="tools">${art}<h2>Μέχρι πότε έχω;</h2>
+    <div class="tools">${art}<h2>Πότε λήγει η προθεσμία;</h2>
     <p>Διάλεξε τι συνέβη και βάλε την ημερομηνία.</p><a class="btn" href="/prothesmia">Υπολόγισε προθεσμία</a></div>
     <a class="side-link" href="/imerologio">Ημερολόγιο στο κινητό →</a>
     <a class="side-link" href="/tekmiria">Κράτος και δημόσιο χρήμα →</a>

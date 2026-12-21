@@ -64,12 +64,12 @@
       "συνταξιούχος"
     ],
     "short": "Μπαίνουν οι συντάξεις Ιανουαρίου, πρώτη ομάδα",
-    "gain": "Για πρώην ΟΑΕΕ, ΟΓΑ, ΕΤΑΑ, όσους πήραν σύνταξη από το 2017 και μετά, και επικουρικές ιδιωτικού τομέα.",
+    "gain": "Κύριες συντάξεις πρώην ΟΑΕΕ, ΟΓΑ και ΕΤΑΑ, κύριες που απονεμήθηκαν από το 2017 με τον ν. 4387/2016 μέσω ΟΠΣ-ΕΦΚΑ και όλες οι επικουρικές του ιδιωτικού τομέα.",
     "watch": "Η άλλη ομάδα πληρώνεται 24/12. Έλεγξε το ταμείο σου.",
     "url": "https://www.e-efka.gov.gr/el/deltia-typoy/deltio-typoy-433",
     "rule": "Ανακοίνωση e-ΕΦΚΑ, 9/12/2026.",
     "confidence": "high",
-    "checkedOn": "2026-12-15",
+    "checkedOn": "2026-12-22",
     "event": true,
     "needs": [
       "ομάδα Α"
@@ -100,12 +100,12 @@
       "συνταξιούχος"
     ],
     "short": "Μπαίνουν οι συντάξεις Ιανουαρίου, δεύτερη ομάδα",
-    "gain": "Για παλιές συντάξεις ΙΚΑ, τραπεζών, ΟΤΕ, ΔΕΗ, ναυτικών (ΝΑΤ) και για τις συντάξεις του Δημοσίου.",
+    "gain": "Κύριες πρώην ταμείων μισθωτών, όπως ΙΚΑ-ΕΤΑΜ, τράπεζες, ΟΤΕ, ΔΕΗ, ΝΑΤ, ΕΤΑΤ και ΕΤΑΠ-ΜΜΕ, καθώς και κύριες και επικουρικές του Δημοσίου. Δες την ανακοίνωση για τις απονομές μέσω ΟΠΣ-ΕΦΚΑ.",
     "watch": "",
     "url": "https://www.e-efka.gov.gr/el/deltia-typoy/deltio-typoy-433",
     "rule": "Ανακοίνωση e-ΕΦΚΑ, 9/12/2026.",
     "confidence": "high",
-    "checkedOn": "2026-12-15",
+    "checkedOn": "2026-12-22",
     "event": true,
     "mail": true,
     "needs": [
@@ -1859,16 +1859,16 @@
   {
     "id": "adeia-misthotou-2026",
     "until": "2027-03-31",
-    "short": "Ζήτησε το υπόλοιπο άδειας 2026",
-    "gain": "Ζήτησε γραπτά να πάρεις την άδεια εγκαίρως.",
+    "short": "Κανονική άδεια 2026 στον ιδιωτικό τομέα",
+    "gain": "Η άδεια πρέπει να έχει χορηγηθεί μέχρι τότε. Ζήτησέ τη νωρίτερα και κράτησε αντίγραφο του αιτήματος.",
     "who": [
       "μισθωτός"
     ],
     "watch": "",
     "rule": "Επιθεώρηση Εργασίας",
-    "url": "https://www.hli.gov.gr/ergasiakes-scheseis/nomothesia-ergasiakes-scheseis/adeies-ergasiakes-scheseis/etisia-kanoniki-adeia/synepeies-apo-mi-chorigisi-adeias/",
+    "url": "https://www.hli.gov.gr/ergasiakes-scheseis/nomothesia-ergasiakes-scheseis/adeies-ergasiakes-scheseis/etisia-kanoniki-adeia/imeres-ypologismou-kai-chronos-chorigisis/",
     "confidence": "high",
-    "checkedOn": "2026-12-15",
+    "checkedOn": "2026-12-22",
     "needs": [
       "Ιδιωτικός τομέας"
     ],
@@ -2023,5 +2023,24 @@
     "skip": [],
     "scope": "personal",
     "kind": "deadline"
+  },
+  {
+    "id": "a21-sympliromatiki-2026",
+    "until": "2027-01-29",
+    "who": [
+      "γονιός"
+    ],
+    "short": "Α21 · Συμπληρωματική πληρωμή για το 2026",
+    "gain": "Αφορά την έκτη δόση του 2026. Έλεγξε την έγκριση και τυχόν υπόλοιπο μετά τις προηγούμενες πιστώσεις.",
+    "watch": "Η ημερομηνία δεν συνεπάγεται νέα πλήρη δόση για όλους.",
+    "url": "https://opeka.gov.gr/anoigei-tin-triti-22-dekemvrioy-i-platforma-a21-epidoma-paidioy/",
+    "rule": "Ανακοίνωση ΟΠΕΚΑ στις 21/12/2026.",
+    "confidence": "high",
+    "checkedOn": "2026-12-22",
+    "event": true,
+    "needs": [
+      "Α21"
+    ],
+    "kind": "payment"
   }
 ]

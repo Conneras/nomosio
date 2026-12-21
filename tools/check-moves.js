@@ -46,6 +46,8 @@ moves.forEach((m, i) => {
   if (m.watchOut && m.watchOut.length > 500) fail(id, 'watchOut πάνω από 500 χαρακτήρες');
   if (m.deadline && m.deadline.text && m.deadline.text.length > 500) fail(id, 'προθεσμία πάνω από 500 χαρακτήρες');
   if (m.ref && !/^\/[a-z0-9\/#-]*$/.test(m.ref)) fail(id, 'ref πρέπει να είναι εσωτερική διαδρομή, π.χ. /tekmiria/nomoi');
+  if (m.fallback && (!m.fallback.label || !isUrl(m.fallback.url))) fail(id, 'χωρίς έγκυρο εναλλακτικό σύνδεσμο');
+  if (m.template && !m.templateTitle) fail(id, 'υπόδειγμα χωρίς τίτλο');
   if (m.deadline && (!m.deadline.text || !isUrl(m.deadline.sourceUrl))) fail(id, 'προθεσμία χωρίς επίσημη πηγή');
   if (!Array.isArray(m.sources) || !m.sources.length) fail(id, 'χωρίς πηγές');
   (m.sources || []).forEach((s, j) => {
@@ -58,7 +60,7 @@ moves.forEach((m, i) => {
 async function checkLinks() {
   const urls = new Map();
   moves.forEach(m => {
-    [m.actionUrl, m.deadline && m.deadline.sourceUrl, ...(m.sources || []).map(s => s.url)]
+    [m.actionUrl, m.fallback?.url, m.deadline && m.deadline.sourceUrl, ...(m.sources || []).map(s => s.url)]
       .filter(Boolean).forEach(u => urls.set(u, m.id));
   });
   // Κάποιοι επίσημοι ιστότοποι κόβουν αυτοματοποιημένα αιτήματα: στέλνουμε κεφαλίδες κανονικού browser.

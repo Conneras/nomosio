@@ -35,7 +35,7 @@ module.exports=({tools,esc,day,ext,wrap,moves,until})=>{
       <h3>Τι να έχεις μαζί σου</h3><ul>${t.proof.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
       <h3>Τι να ρωτήσεις</h3><p class="ask">${esc(t.ask)}</p>
       <div class="controls handout" hidden><button type="button" class="clear copy">Αντιγραφή ερώτησης</button><button type="button" class="clear print">Εκτύπωση ή PDF</button></div>
-      <div class="sources"><b>Πηγές · έλεγχος 21 Δεκεμβρίου 2026</b>
+      <div class="sources"><b>Πηγές · έλεγχος ${day(t.checkedOn||'2026-12-21')}</b>
       <p>${t.links.map(l=>ext(l.url,esc(l.name))).join(' · ')}</p>
       <p>Ενδεικτικός υπολογισμός. Επιβεβαίωσε τους όρους και τις προθεσμίες πριν ενεργήσεις.</p></div>
       <div class="paths"><a href="/kiniseis/#mv-${m.id}"><small>Έξυπνες Κινήσεις</small>Τα 3 βήματα και οι εξαιρέσεις →</a>
@@ -46,7 +46,7 @@ module.exports=({tools,esc,day,ext,wrap,moves,until})=>{
   return wrap(`<div id="themes">
     <h1 tabindex="-1"><mark class="hl">Παραθυράκι</mark></h1>
     <p class="sub">Τι αλλάζει αν κάνεις την ίδια κίνηση με άλλο τρόπο; Σύγκρινε δύο σενάρια με τα δικά σου ποσά.</p>
-    <p class="small">Χωρίς σύνδεση ή ΑΦΜ. Μπορείς να ξεκινήσεις με παράδειγμα.</p>
+    <p class="small">Δεν χρειάζεσαι λογαριασμό ή ΑΦΜ. Μπορείς να ξεκινήσεις με παράδειγμα.</p>
     <p id="unavailable" class="warnbox" hidden>Αυτό το εργαλείο δεν είναι πλέον διαθέσιμο. Δες τα ενεργά θέματα.</p>
     <div class="topics">${links}</div>
     <a class="explore" href="/kiniseis/">Δεν βλέπεις την περίπτωσή σου; Δες όλες τις Έξυπνες Κινήσεις →</a></div>

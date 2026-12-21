@@ -10,6 +10,12 @@ const removeExpired=()=>{
 };
 removeExpired();
 const plain = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ς/g, 'σ');
+function everydayQuery(value){
+ const raw=plain(value).replace(/(?:a|α)\s*[-.]?\s*21(?!\d)/g,'α21').match(/[\p{L}\d]+/gu)||[];
+ const aliases=new Map([['epidoma','επιδομ'],['paidiou','παιδι'],['paidion','παιδι'],['enoikiou','ενοικι'],['enoikio','ενοικι'],['stegasis','στεγασ'],['syntaxeis','συνταξ'],['sintaxeis','συνταξ'],['opeka','οπεκα'],['μπαινουν','πληρω'],['μπαινει','πληρω']]);
+ const words=raw.filter(t=>!['ποτε','οι','το','μου','τα','η','θα','για','πωσ','στην','ο','εχω','να','του','των','τον','τησ','την','απο','παιρνω','δικαιουμαι'].includes(t));
+ return (words.length?words:raw).map(t=>aliases.get(t)||['επιδομ','παιδι','πληρω','συνταξ','ενοικι','στεγασ','υπερωρι','χριστουγενν','επιστροφ'].find(start=>t.startsWith(start))||t);
+}
 /* 2. «Ποιος είσαι;» στη σελίδα Τι δικαιούμαι */
 const who = document.getElementById('who');
 let filtersChanged=false;
@@ -21,7 +27,7 @@ if (who) {
   const words = new Map(find ? items.map(it => [it, plain(it.textContent+' '+(it.dataset.words||''))]) : []);
   const picks=new Set();
   const show = () => {
-    const ask = find ? plain(find.value).split(/\s+/).filter(Boolean) : [];
+    const ask = find ? everydayQuery(find.value) : [];
     const pick=picks.size>0;
     let own = 0, all = 0;
     items.forEach(it => {
@@ -62,7 +68,7 @@ function bindSearch(field,rows,out){
  const records=rows.map(node=>({node,title:plain(node.querySelector('b,h3').textContent),
    words:plain(node.textContent+' '+(node.dataset.words||''))}));
  function search(){
-   const terms=plain(field.value).match(/[\p{L}\d]+/gu)||[];
+   const terms=field===lookup?everydayQuery(field.value):plain(field.value).match(/[\p{L}\d]+/gu)||[];
    let n=0;
    const exact=[],other=[];
    for(const {node,title,words} of records){

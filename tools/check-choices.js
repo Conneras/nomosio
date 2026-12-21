@@ -10,7 +10,7 @@ for(const route of require('../content/routes')){
 const example=t=>Object.fromEntries(t.fields.map(f=>[f.key,f.example]));
 const byId=id=>tools.find(t=>t.id===id);
 const using=id=>(overrides={})=>run(byId(id),{...example(byId(id)),...overrides});
-const expected={'goniki-paroxi':200000,enoikio:55000,yperories:3200,'proti-katoikia':849750,'kleisto-spiti':216000,apodeixeis:13200,efapax:-2500,efka:-78000};
+const expected={a21:5600,stegasi:14000,'goniki-paroxi':200000,enoikio:55000,yperories:3200,'proti-katoikia':849750,'kleisto-spiti':216000,apodeixeis:13200,efapax:-2500,efka:-78000};
 assert.equal(new Set(tools.map(t=>t.id)).size,tools.length);
 assert.equal(new Set(tools.map(t=>t.move)).size,tools.length);
 for(const t of tools){
@@ -18,7 +18,7 @@ for(const t of tools){
   if(t.related)assert(moves.some(m=>m.id===t.related));
   if(t.next)assert(byId(t.next));
   assert(t.links.length&&t.proof.length&&t.stop&&t.ask);
-  for(const l of t.links)assert.match(l.url,/^https:\/\/(www\.aade\.gr|api\.et\.gr|stegasi\.gov\.gr|ypergasias\.gov\.gr|minfin\.gov\.gr|www\.e-efka\.gov\.gr)\//);
+  for(const l of t.links)assert.match(l.url,/^https:\/\/(www\.aade\.gr|api\.et\.gr|opeka\.gov\.gr|stegasi\.gov\.gr|ypergasias\.gov\.gr|minfin\.gov\.gr|www\.e-efka\.gov\.gr)\//);
   assert.equal(new Set(t.fields.map(f=>f.key)).size,t.fields.length);
   assert.equal(using(t.id)().value,expected[t.id]);
   assert.throws(()=>run(t,{}),e=>e.field===t.fields[0].key);
@@ -33,6 +33,17 @@ assert.equal(parse(amount,'1.200'),120000);
 assert.equal(parse(amount,'1200.5'),120050);
 assert.throws(()=>parse(amount,'1,234.50'));
 assert.throws(()=>parse(amount,'1.22.333'));
+const a21=using('a21'),housing=using('stegasi');
+for(const [income,value] of [[12000,14000],['12000,01',8400],[20000,8400],['20000,01',5600],[30000,5600],['30000,01',null]])assert.equal(a21({income}).value,value);
+assert.equal(a21({family:'single',kids:1,income:9000}).value,7000);
+assert.equal(a21({family:'single',kids:3,income:12000}).value,28000);
+assert.equal(a21({family:'other',kids:''}).value,null);
+assert.equal(housing({members:2,family:'single',income:14000,property:135000}).value,14000);
+assert.equal(housing({members:2,income:10500,property:135000}).value,10500);
+for(const data of [{members:2,family:'single',property:135001},{income:'14000,01'},{members:1,family:'single'},{rent:9},{lease:'other'},{family:'other'},{rest:'pending'},{rest:'no'}])assert.equal(housing(data).value,null);
+assert.equal(housing({rent:'59,99'}).value,5999);
+assert.equal(housing({rent:10}).value,1000);
+assert.equal(housing({members:7,income:21000,property:180000}).value,21000);
 const gift=using('goniki-paroxi');
 assert.equal(gift({prior:800000}).value,0);
 assert.equal(gift({prior:810000}).value,0);

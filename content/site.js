@@ -1,6 +1,6 @@
 /* Ρυθμίσεις και κείμενα που αλλάζουν συχνά. Όλα τα άλλα στοιχεία: content/evidence.json, data/moves.json */
 module.exports = {
-  updated: '2026-12-21',
+  updated: '2026-12-22',
 
   SALES_APPROVED: false,
   FULFILLMENT_TESTED: false,

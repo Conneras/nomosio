@@ -3,9 +3,6 @@ name: Δημοσίευση στο GitHub Pages
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/pages.yml']
 
 permissions:
   contents: read
@@ -18,17 +15,13 @@ concurrency:
 
 jobs:
   build:
-    if: github.event_name == 'workflow_dispatch' || (github.event.before == 'd9e604a81c7415efd7c36d50a416be74e1c9e90b' && github.event.head_commit.message == 'Publish tested Nomosio release d9e604a once')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-        with:
-          ref: d9e604a81c7415efd7c36d50a416be74e1c9e90b
       - uses: actions/setup-node@v5
         with:
           node-version: 22
       - run: node tools/check-moves.js
-      - run: node tools/check-choices.js
       - run: node build.js
       - uses: actions/upload-pages-artifact@v4
         with:

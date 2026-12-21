@@ -17,11 +17,9 @@ The tests use temporary builds, loopback HTTP, in-memory SQLite, local Stripe SD
 
 From this directory, `node preflight.js test` or `node preflight.js live` reads the selected provider configuration. Use a matching restricted read-only key in the private runtime. This command makes GET requests only. It never starts the server, creates a payment, sends an email or changes an approval. A pass cannot verify the webhook signing secret, network delivery, a successful checkout or a payout.
 
-Set `STRIPE_ACCOUNT_ID`, `STRIPE_SECRET_KEY`, `PRICE_MONTH`, `PRICE_YEAR`, `STRIPE_PORTAL_CONFIGURATION` and the confirmed `NOMOSIO_VAT` choice for that environment. Keep the two environments separate. For a live check, also set `STRIPE_WEBHOOK_ID` for the enabled endpoint at `https://nomosio.gr/membership/webhook`. Its version must match the installed SDK. Do not send live events to the public static site.
+Set `STRIPE_ACCOUNT_ID`, `STRIPE_SECRET_KEY`, `PRICE_MONTH`, `PRICE_YEAR`, `STRIPE_PORTAL_CONFIGURATION` and `NOMOSIO_VAT=stripe` for that environment. Keep the two environments separate. For a live check, also set `STRIPE_WEBHOOK_ID` for the enabled endpoint at `https://nomosio.gr/membership/webhook`. Its version must match the installed SDK. Do not send live events to the public static site.
 
-- Use `NOMOSIO_VAT=stripe` only with an approved product tax code and inclusive prices. This path expects an active Greek Stripe Tax registration and collects the billing address for recurring tax calculations. Verify that the setup matches the seller’s actual registrations before using it.
-- Use `NOMOSIO_VAT=external` only if the business has confirmed separate tax handling. This path sends the listed gross price to Checkout without requesting automated tax calculation. Review invoicing with the accountant.
-- With no choice, the service stays closed. Do not reuse the historical Nomosio+ €5 and €49 prices.
+Monthly and annual prices must include VAT and use the same approved product tax code. The service requires Stripe Tax, an active Greek Stripe Tax registration and a billing address during checkout. Check those details against the seller’s actual registrations. An unset or external VAT configuration blocks startup. New and resumed checkouts must confirm automatic tax and match the advertised EUR total whenever Stripe reports the amount.
 
 ## Private provider test
 

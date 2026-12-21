@@ -55,6 +55,7 @@ test('Live readiness check uses only GET through the Stripe SDK on loopback',asy
 test('Checks reject wrong mode, missing account, webhook or unconfirmed tax choice',()=>{
   assert.throws(()=>providerConfig(env,'test'));
   assert.throws(()=>providerConfig(env,''));
+  assert.throws(()=>providerConfig({...env,NOMOSIO_VAT:'external'},'live'));
   for(const key of ['STRIPE_ACCOUNT_ID','STRIPE_WEBHOOK_ID','PRICE_YEAR','PRICE_MONTH','NOMOSIO_VAT'])
     assert.throws(()=>providerConfig({...env,[key]:''},'live'));
 });
@@ -66,6 +67,8 @@ test('Incompatible account, old prices, tax state and broken webhook prevent liv
     ['/v1/account',{payouts_enabled:false}],['/v1/account',{capabilities:{}}],
     ['/v1/prices/price_annual',{unit_amount:4900}],['/v1/prices/price_month',{unit_amount:500}],
     ['/v1/prices/price_month',{tax_behavior:'unspecified'}],
+    ['/v1/prices/price_annual',{tax_behavior:'exclusive'}],
+    ['/v1/prices/price_annual',{product:{active:true,metadata:{app:'nomosio'},tax_code:'other_code'}}],
     ['/v1/billing_portal/configurations/bpc_service',{features:{}}],
     ['/v1/tax/settings',{status:'pending'}],['/v1/tax/registrations',{data:[]}],
     ['/v1/webhook_endpoints/we_nom',{status:'disabled'}],['/v1/webhook_endpoints/we_nom',{livemode:false}],

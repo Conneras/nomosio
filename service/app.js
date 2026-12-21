@@ -2,7 +2,7 @@
 const express=require('express');
 const {rateLimit}=require('express-rate-limit');
 const {random,now}=require('./store');
-const {billing}=require('./billing');
+const {billing,validCheckout}=require('./billing');
 const {welcome}=require('./mail');
 const {plans}=require('../content/profiles');
 const policy=require('../content/subscription');
@@ -145,7 +145,10 @@ function createApp(cfg,store,stripe){
         run("UPDATE orders SET state='abandoned' WHERE id=? AND state='pending'",o.id);
         return page(res,'Η παραγγελία έληξε','<p>Επίλεξε ξανά συνδρομή.</p>');
       }
-      if(session.status==='open'&&session.url?.startsWith('https://checkout.stripe.com/'))return res.redirect(303,session.url);
+      if(session.status==='open'){
+        if(!validCheckout(session,o,cfg.mode))return invalid(res);
+        return res.redirect(303,session.url);
+      }
       return res.redirect(303,'/membership/thanks');
     }
     if(t.purpose==='manage'){
@@ -153,8 +156,9 @@ function createApp(cfg,store,stripe){
       if(!buyer&&o.guest!==t.email)return invalid(res);
       if(action==='portal'&&buyer&&o.customer){
         if(!consume(t))return invalid(res);
-        const session=await stripe.billingPortal.sessions.create({customer:o.customer,return_url:management,configuration:cfg.portal});
-        if(!session.url.startsWith('https://billing.stripe.com/'))throw Error('Invalid portal');
+        const session=await stripe.billingPortal.sessions.create({customer:o.customer,return_url:management,configuration:cfg.portal,locale:'el'});
+        if(session.livemode!==(cfg.mode==='live')||session.customer!==o.customer||
+          session.configuration!==cfg.portal||!session.url?.startsWith('https://billing.stripe.com/'))throw Error('Invalid portal');
         return res.redirect(303,session.url);
       }
       if(!['resume','mute'].includes(action))return invalid(res);

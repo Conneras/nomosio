@@ -6,15 +6,27 @@ const {welcome}=require('./mail');
 const id=x=>typeof x==='string'?x:x?.id;
 const invoiceSub=i=>id(i.parent?.subscription_details?.subscription);
 async function validatePrices(stripe,cfg) {
+  let taxCode;
   for(const [name,plan] of Object.entries(plans)){
     const p=await stripe.prices.retrieve(cfg.prices[name],{expand:['product']});
     if(!p.active||!p.product?.active||p.product.metadata?.app!=='nomosio'||
       p.livemode!==(cfg.mode==='live')||p.currency!=='eur'||p.unit_amount!==plan.cost||
       p.recurring?.interval!==plan.interval||p.recurring.interval_count!==1||
-      p.recurring.usage_type!=='licensed'||p.tax_behavior==='exclusive'||p.transform_quantity||
-      (cfg.vat==='stripe'&&(p.tax_behavior!=='inclusive'||!p.product.tax_code)))
+      p.recurring.usage_type!=='licensed'||p.transform_quantity||p.tax_behavior!=='inclusive'||
+      !id(p.product.tax_code)||taxCode&&taxCode!==id(p.product.tax_code))
       throw Error('Invalid Nomosio price '+name);
+    taxCode=id(p.product.tax_code);
   }
+}
+// The initial checkout and a resumed checkout must carry the same gross price.
+function validCheckout(session,o,mode){
+  const gross=plans[o.plan].cost;
+  return session.livemode===(mode==='live')&&session.mode==='subscription'&&
+    session.client_reference_id===o.id&&session.customer===o.customer&&
+    session.automatic_tax?.enabled===true&&session.currency==='eur'&&
+    (session.amount_subtotal==null||session.amount_subtotal===gross)&&
+    (session.amount_total==null||session.amount_total===gross)&&
+    session.url?.startsWith('https://checkout.stripe.com/');
 }
 function billing(cfg,store,stripe){
   const {run,get,atomic,order,token,enqueue}=store;
@@ -24,15 +36,14 @@ function billing(cfg,store,stripe){
     run('UPDATE orders SET customer=? WHERE id=?',customer.id,o.id);
     const s=await stripe.checkout.sessions.create({
       mode:'subscription',locale:'el',adaptive_pricing:{enabled:false},
-      ...(cfg.vat==='stripe'?{automatic_tax:{enabled:true},billing_address_collection:'required',
-        customer_update:{address:'auto'}}:{}),
+      automatic_tax:{enabled:true},billing_address_collection:'required',customer_update:{address:'auto'},
       line_items:[{price:o.price,quantity:1}],
       integration_identifier:'nomosio_email_qmxrvpda',
       customer:customer.id,client_reference_id:o.id,metadata,subscription_data:{metadata},
       expires_at:o.created+3300,success_url:cfg.base+'/membership/thanks',
       cancel_url:cfg.base+'/syndromi/'
     },{idempotencyKey:'nomosio-'+o.id});
-    if(s.livemode!==(cfg.mode==='live')||!s.url?.startsWith('https://checkout.stripe.com/'))
+    if(!validCheckout(s,{...o,customer:customer.id},cfg.mode))
       throw Error('Wrong Stripe session');
     run('UPDATE orders SET checkout=? WHERE id=?',s.id,o.id);
     return s.url;
@@ -140,4 +151,4 @@ function billing(cfg,store,stripe){
   }
   return {checkout,processEvent};
 }
-module.exports={billing,validatePrices};
+module.exports={billing,validatePrices,validCheckout};

@@ -8,12 +8,12 @@ const {plans}=require('../../content/profiles');
 const site=require('../../content/site');
 const {config,stageSite}=require('../server');
 const {edition}=require('../mail');
-const {validatePrices}=require('../billing');
+const {validatePrices,validCheckout}=require('../billing');
 const {createApp}=require('../app');
 const {open,now,today,random}=require('../store');
 const gate=require('../../src/billing');
 const owner='owner@example.invalid',guest='guest@example.invalid';
-const env={NOMOSIO_MODE:'test',STRIPE_ACCOUNT_ID:'acct_Example',NOMOSIO_VAT:'external',NOMOSIO_QA:'private',PRICE_MONTH:'price_month',PRICE_YEAR:'price_year',
+const env={NOMOSIO_MODE:'test',STRIPE_ACCOUNT_ID:'acct_Example',NOMOSIO_VAT:'stripe',NOMOSIO_QA:'private',PRICE_MONTH:'price_month',PRICE_YEAR:'price_year',
   STRIPE_SECRET_KEY:'sk_test_'+random(),STRIPE_WEBHOOK_SECRET:'whsec_'+random(),STRIPE_PORTAL_CONFIGURATION:'bpc_example',
   QA_RECIPIENTS:[owner,guest].join(','),NOMOSIO_STATE:os.tmpdir(),SMTP_PASSWORD:random()};
 const cfg=config(env,'temp');
@@ -25,10 +25,10 @@ async function fixture(t){
   const stripe={
     webhooks:Stripe.webhooks,
     customers:{create:async x=>(customer={id:'cus_1',...x})},
-    checkout:{sessions:{retrieve:async()=>({...session,status:session.status||'open',url:'https://checkout.stripe.com/c/pay/cs_1',livemode:false}),create:async x=>{request=x;return {id:'cs_1',url:'https://checkout.stripe.com/c/pay/cs_1',livemode:false}}}},
+    checkout:{sessions:{retrieve:async()=>({...session,status:session.status||'open',url:'https://checkout.stripe.com/c/pay/cs_1',livemode:false}),create:async x=>{request=x;return {...x,currency:'eur',amount_total:plans[x.metadata.plan].cost,id:'cs_1',url:'https://checkout.stripe.com/c/pay/cs_1',livemode:false}}}},
     subscriptions:{retrieve:async sub=>{assert.equal(sub,current.id);return current}},
     invoicePayments:{list:async x=>({data:[{invoice:x.payment.payment_intent.replace('pi_','in_')}]})},
-    billingPortal:{sessions:{create:async x=>{portal=x;return {url:'https://billing.stripe.com/p/session'}}}}
+    billingPortal:{sessions:{create:async x=>{portal=x;return {...x,livemode:false,url:'https://billing.stripe.com/p/session'}}}}
   };
   const server=createApp(c,db,stripe).listen(0,'127.0.0.1');
   await once(server,'listening');
@@ -123,7 +123,7 @@ test('Public build, payment gates and digest gate are off',()=>{
 test('Reject wrong product, amount, mode and cadence',async()=>{
   const prices={retrieve:async id=>{
     const p=plans[id.split('_')[1]];
-    return {active:true,product:{active:true,metadata:{app:'nomosio'}},currency:'eur',unit_amount:p.cost,livemode:false,
+    return {active:true,tax_behavior:'inclusive',product:{active:true,metadata:{app:'nomosio'},tax_code:'test_code'},currency:'eur',unit_amount:p.cost,livemode:false,
       recurring:{interval:p.interval,usage_type:'licensed',interval_count:1}};
   }};
   await validatePrices({prices},cfg);
@@ -211,6 +211,7 @@ test('Annual seat requires verification, no claim on GET, guest never controls b
   const admin=urlFrom(f.latest());
   assert.equal((await f.post(admin,{action:'portal'})).status,303);
   assert.equal(f.portal().customer,'cus_1');
+  assert.equal(f.portal().locale,'el');
   assert.equal((await f.post(admin,{action:'portal'})).status,400);
 });
 test('Withdrawal creates durable request and acknowledgement without issuing money',async t=>{
@@ -327,13 +328,21 @@ test('Checkout paid before Stripe invoice settles requests redelivery, then acti
   assert.equal(f.state().state,'active');
   assert.equal(f.mails().length,2);
 });
-test('Stripe Tax is explicit, collects the billing address and keeps displayed currency',async t=>{
+for(const plan of ['month','year'])test(plan+' • Stripe Tax and gross price on checkout and resume',async t=>{
   const f=await fixture(t);
-  f.c.vat='stripe';
-  const {session}=await f.buy('month');
+  const {session}=await f.buy(plan);
   assert.equal(session.locale,'el');
   assert.deepEqual(session.automatic_tax,{enabled:true});
   assert.equal(session.customer_update.address,'auto');
   assert.equal(session.billing_address_collection,'required');
   assert.equal(session.adaptive_pricing.enabled,false);
+  const hosted={...session,livemode:false,url:'https://checkout.stripe.com/c/pay/cs_1'};
+  assert.ok(validCheckout(hosted,f.state(),'test'));
+  for(const delta of [{automatic_tax:{enabled:false}},{currency:'usd'},{livemode:true},
+    {customer:'cus_other'},{amount_subtotal:1},{amount_total:plans[plan].cost+1}]){
+    assert.ok(!validCheckout({...hosted,...delta},f.state(),'test'));
+  }
+  session.automatic_tax.enabled=false;
+  await f.post('/membership/buy?plan='+plan,{email:owner});
+  assert.equal((await f.post(urlFrom(f.latest()),{action:'resume'})).status,400);
 });

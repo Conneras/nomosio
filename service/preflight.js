@@ -22,7 +22,7 @@ function providerConfig(env,mode){
     portal:required('STRIPE_PORTAL_CONFIGURATION',/^bpc_/),
     endpoint:live?required('STRIPE_WEBHOOK_ID',/^we_/):null,
     prices:{month:required('PRICE_MONTH',/^price_/),year:required('PRICE_YEAR',/^price_/)},
-    vat:required('NOMOSIO_VAT',/^(stripe|external)$/)
+    vat:required('NOMOSIO_VAT',/^stripe$/)
   };
 }
 async function checkProvider(stripe,cfg){
@@ -38,13 +38,12 @@ async function checkProvider(stripe,cfg){
     f.subscription_cancel.mode!=='at_period_end'||f.subscription_update?.enabled||
     f.customer_update?.enabled||!f.payment_method_update?.enabled)
     throw Error('Check Nomosio portal configuration');
-  if(cfg.vat==='stripe'){
-    const settings=await stripe.tax.settings.retrieve();
-    if(settings.livemode!==live||settings.status!=='active')throw Error('Stripe Tax setup incomplete');
-    const registrations=await stripe.tax.registrations.list({status:'active',limit:100});
-    if(!registrations.data.some(r=>r.country==='GR'&&r.livemode===live))
-      throw Error('Confirm Greek Stripe Tax registration');
-  }
+  if(cfg.vat!=='stripe')throw Error('Stripe Tax is required');
+  const settings=await stripe.tax.settings.retrieve();
+  if(settings.livemode!==live||settings.status!=='active')throw Error('Stripe Tax setup incomplete');
+  const registrations=await stripe.tax.registrations.list({status:'active',limit:100});
+  if(!registrations.data.some(r=>r.country==='GR'&&r.livemode===live))
+    throw Error('Confirm Greek Stripe Tax registration');
   if(live){
     const handler=await stripe.webhookEndpoints.retrieve(cfg.endpoint);
     if(!handler.livemode||handler.status!=='enabled'||handler.api_version!==Stripe.API_VERSION||

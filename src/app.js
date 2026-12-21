@@ -19,13 +19,14 @@ if (who) {
   who.hidden = false;
   const find = document.getElementById('find');
   const words = new Map(find ? items.map(it => [it, plain(it.textContent+' '+(it.dataset.words||''))]) : []);
-  let pick = '';
+  const picks=new Set();
   const show = () => {
     const ask = find ? plain(find.value).split(/\s+/).filter(Boolean) : [];
+    const pick=picks.size>0;
     let own = 0, all = 0;
     items.forEach(it => {
       const tags = it.dataset.who.split('|');
-      const mine = pick && tags.includes(pick), forAll = tags.includes('όλοι');
+      const mine = pick && tags.some(tag=>picks.has(tag)), forAll = tags.includes('όλοι');
       const hit = ask.every(w => words.get(it).includes(w));
       it.hidden = !hit || !!pick && !mine && !forAll;
       if (!it.matches('.date')) it.style.order = pick && !mine ? 1 : 0;
@@ -44,9 +45,11 @@ if (who) {
   who.addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
-    who.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
     filtersChanged=true;
-    pick = b.dataset.who;
+    const value=b.dataset.who;
+    if(!value||!find)picks.clear();
+    if(value){if(picks.has(value))picks.delete(value);else picks.add(value)}
+    who.querySelectorAll('button[data-who]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.who?picks.has(x.dataset.who):!picks.size));
     show();
   });
   show();

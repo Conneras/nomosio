@@ -27,7 +27,15 @@ const builtDay=today(),DATES=calendar(rows,builtDay).filter(d=>d.until>=builtDay
 const EV = JSON.parse(read('content/evidence.json'));
 const MOVES = JSON.parse(read('data/moves.json')).sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0));
 const browserModule=name=>`(()=>{const module={exports:{}};\n${read('content/'+name+'.js')}\nreturn module.exports;})()`;
-const CSS=read('src/app.css'), JS=`'use strict';\nconst rules=${browserModule('deadline-rules')}, profiles=${browserModule('profiles')}, ics=${browserModule('ics')};\n`+read('src/app.js')+'\n'+read('src/calendar-client.js');
+const tools=require('./content/choices').tools;
+const expiry=t=>MOVES.find(m=>m.id===t.move).until;
+const until=t=>expiry(t)?` data-until="${expiry(t)}"`:'';
+const available=tools.filter(t=>!expiry(t)||expiry(t)>=builtDay);
+const decisions=`(()=>{const {tools,run,included,num,euro}=${browserModule('choices')};\n${read('src/choices-client.js')}\n})();`;
+new (require('node:vm').Script)(decisions,{filename:'assets/choices.js'});
+const CSS=read('src/app.css')+'\n'+read('src/choices.css'), JS=`'use strict';\nconst rules=${browserModule('deadline-rules')}, profiles=${browserModule('profiles')}, ics=${browserModule('ics')};\n`+read('src/app.js')+'\n'+read('src/calendar-client.js');
+const plan=read('src/plan.js');
+new (require('node:vm').Script)(plan,{filename:'assets/plan.js'});
 const datedMoves=MOVES.map(m=>m.notice?{...m,...m.notice}:m);
 require('./tools/check-calendar')(datedMoves,rows,builtDay);
 const samples=[...datedMoves.map(m=>({...m,link:'/kiniseis/#mv-'+m.id})),...DATES.map(d=>({...d,link:'/prothesmia/#d-'+d.id}))]
@@ -114,7 +122,7 @@ const ART = {
 const wide = m => m.who.includes('όλοι') ? 0 : m.who.includes('οδηγός') ? 1 : m.who.includes('μισθωτός') ? 2 : m.who.includes('ενοικιαστής') ? 3 : 4;
 const upcoming = datedMoves.filter(m => m.until).sort((a, b) => a.until < b.until ? -1 : a.until > b.until ? 1 : wide(a) - wide(b));
 const soon = upcoming.filter(m=>m.until>=today() && m.kind!=='check');
-const home=()=>require('./src/home')({moves:MOVES,laws:EV.LAWS,soon,builtDay,updated:SITE.updated,esc,lawNum,art:ART.paper,deadlines:DEADLINES});
+const home=()=>require('./src/home')({moves:MOVES,tools:available,laws:EV.LAWS,soon,builtDay,updated:SITE.updated,esc,lawNum,art:ART.paper,deadlines:DEADLINES});
 
 /* ── Τι δικαιούμαι ──────────────────────────────────────────────────── */
 const WHO = [['', 'Όλα'], ['υποψήφιος','Υποψήφιος ΓΕΛ'], ['ιδιώτης','Ιδιώτης'], ['άνεργος','Άνεργος'], ['αιτών θέρμανσης','Θέρμανση'], ['μισθωτός', 'Μισθωτός'], ['ελεύθερος επαγγελματίας', 'Ελεύθερος επαγγελματίας'], ['επιχείρηση', 'Έχω επιχείρηση'], ['αγρότης', 'Αγρότης'], ['συνταξιούχος', 'Συνταξιούχος'],
@@ -122,13 +130,16 @@ const WHO = [['', 'Όλα'], ['υποψήφιος','Υποψήφιος ΓΕΛ'],
   ['οδηγός', 'Οδηγός'], ['ασθενής', 'Υγεία και αναπηρία'], ['Έλληνας εξωτερικού', 'Ζω στο εξωτερικό']];
 
 function moveItem(m) {
+  const tool=available.find(t=>t.move===m.id);
   const notice=m.notice?.until>=builtDay?m.notice:null;
   const dl = m.deadline && m.deadline.text ? m.deadline : null;
   return `<article class="item" id="mv-${esc(m.id)}" data-words="Έξυπνες Κινήσεις ${esc(m.keywords||'')}" data-who="${esc(m.who.join('|'))}">${m.until ? `<span class="tag w" data-until="${m.until}">${m.kind==="check"?"Έλεγχος":"Έως"} ${day(m.until)}</span>` : ''}
     <h3>${esc(m.short)}</h3><p>${esc(m.gain)}</p>
+    ${tool?`<a class="try" href="/parathyraki/#${tool.id}">Παραθυράκι · ${esc(tool.title)} →</a>`:''}
+    <button class="pick clear" type="button" hidden>+ Στο πλάνο μου</button>
     ${notice?`<p data-notice data-until="${notice.until}">${esc(notice.gain)} ${ext(notice.deadline.sourceUrl,'ΑΑΔΕ')}</p>`:''}
     ${m.id.startsWith('prosopikos-voithos')?`<button type="button" class="clear" data-local="${m.until}">Υπενθύμιση νέας αίτησης στη συσκευή</button><br><button type="button" class="clear" data-local="2026-12-31">Υπενθύμιση συναίνεσης στη συσκευή</button>`:''}
-    ${more('Δες τα 3 βήματα', `<ol>${m.todo.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+    ${more('Δες τα 3 βήματα', `<ol class="actions">${m.todo.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
       <p class="warnbox"><b>Πρόσεξε:</b> ${esc(m.watchShort)}</p>
       ${https(m.actionUrl) ? `<div class="btns"><a class="btn" href="${esc(m.actionUrl)}" target="_blank" rel="noopener">Άνοιξε την επίσημη σελίδα</a></div>` : ''}
       <details class="deep"><summary>Όροι και εξαιρέσεις</summary><p>${esc(m.benefit)}</p><ul>${m.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
@@ -138,9 +149,30 @@ function moveItem(m) {
       <p class="src">Νόμος: ${esc(m.law)}. Ελέγχθηκε στις ${day(m.checkedOn)}. Πηγές: ${m.sources.map(s => https(s.url) ? ext(s.url, esc(s.title)) : esc(s.title)).join(' · ')}</p>`)}
   </article>`;
 }
-const kiniseis = () => wrap(`<h1>Τι δικαιούμαι</h1>
-  <p class="sub">Έξυπνες κινήσεις σε τρία βήματα. Δες ποια εξαίρεση μπορεί να σε αφορά.</p>
-  <p><a href="/prothesmia">Υπολόγισε μια προθεσμία</a></p>
+const routes=require('./content/routes').map(r=>({...r,steps:r.steps.map(([id,note])=>{
+  const m=MOVES.find(m=>m.id===id);
+  if(!m)throw Error('Missing guide '+id);
+  return {m,note};
+}).filter(({m})=>!m.until||m.until>=builtDay)})).filter(r=>r.steps.length>1);
+const routeBox=()=>`<section class="situations" hidden>
+  <label for="situation">Τι σε απασχολεί;</label>
+  <select id="situation" autocomplete="off"><option value="">Διάλεξε για να δεις τι να ελέγξεις πρώτα</option>
+  ${routes.map((r,i)=>`<option value="${i}">${esc(r.title)}</option>`).join('')}</select>
+  ${routes.map((r,i)=>`<div data-route="${i}" hidden><p>${esc(r.tip)}</p>
+    <ol>${r.steps.map(({m,note})=>`<li${m.until?` data-until="${m.until}"`:''}>${esc(note)}
+    <a href="#mv-${m.id}">${esc(m.short)} →</a></li>`).join('')}</ol>
+    <p class="small">Πρόκειται για σημεία ελέγχου. Κάθε δικαίωμα κρίνεται χωριστά.</p>
+    <button class="clear" type="button">Προσθήκη στο πλάνο μου</button></div>`).join('')}
+  </section>`;
+const kiniseis = () => wrap(`<h1>Έξυπνες <mark class="hl">Κινήσεις</mark></h1>
+  <p class="sub">Δες τι δικαιούσαι, διάλεξε όσες ιδιότητες σε αφορούν και κράτησε τα βήματά σου.</p>
+  <p><a href="/parathyraki/">Παραθυράκι · Σύγκρινε ποσά</a> · <a href="/prothesmia">Βρες την προθεσμία</a></p>
+  ${routeBox()}
+  <section id="my-plan" hidden>
+    <h2>Το πλάνο μου</h2><output></output><p class="small upcoming" hidden></p><ul></ul>
+    <div class="controls" hidden><button type="button" class="btn save">Λήψη πλάνου</button><button type="button" class="clear">Καθαρισμός</button></div>
+    <p class="small storage">Τα βήματα μένουν σε αυτή την καρτέλα. Κατέβασε το πλάνο για να το κρατήσεις.</p>
+  </section>
   <div id="who" hidden><label class="find">Ψάξε μια λέξη<input type="search" id="find" placeholder="π.χ. ενοίκιο, αυτοκίνητο, σύνταξη"></label>
   <details><summary>Φίλτρα ανά ιδιότητα</summary>
   <div class="who" role="group" aria-label="Ποιος είσαι;">${WHO.map(([v, t], i) => `<button type="button" data-who="${v}" aria-pressed="${!i}">${t}</button>`).join('')}</div>
@@ -246,7 +278,8 @@ const { imerologio, syndromi, oroi, aporrito, ypanaxorisi, SELLER, OPEN } = requ
 const MENU = [['/', 'Νέα'], ['/tekmiria/nomoi', 'Νόμοι'], ['/kiniseis', 'Δικαιώματα'], ['/imerologio', 'Ημερολόγιο']];
 const PAGES = [
   ['', 'Νομόσιο | Νέα και νόμοι με απλά λόγια', 'Τι αλλάζει, ποιον αφορά και τι κάνεις. Ειδήσεις, νόμοι, προθεσμίες και δικαιώματα με τις πηγές τους.', home],
-  ['kiniseis', 'Τι δικαιούμαι', 'Χρήματα, εκπτώσεις και δικαιώματα που δίνει ο νόμος, με βήματα και επίσημους συνδέσμους.', kiniseis],
+  ['parathyraki', 'Παραθυράκι', 'Σύγκρινε νόμιμες επιλογές, δες ποσά, όρια και εξαιρέσεις. Τι να ρωτήσεις και ποια έγγραφα θα χρειαστείς.',()=>require('./src/choices')({tools:available,moves:MOVES,esc,day,ext,wrap,until})],
+  ['kiniseis', 'Έξυπνες Κινήσεις · Τι δικαιούμαι', 'Χρήματα, εκπτώσεις και δικαιώματα που δίνει ο νόμος, με βήματα και επίσημους συνδέσμους.', kiniseis],
   ['prothesmia', 'Μέχρι πότε έχω;', 'Πήρες επίσημο χαρτί; Βάλε την ημέρα και δες πόσο χρόνο έχεις για να αντιδράσεις.', prothesmia],
   ['tekmiria', 'Νόμοι και κράτος', 'Νόμοι, μεγάλες υποθέσεις, δημόσιο χρήμα, κυβέρνηση, υγεία και άμυνα με απλά λόγια.', tekmiria],
   ...TOPICS.map(([s, t, d]) => ['tekmiria/' + s, t, d, topic[s]]),
@@ -286,9 +319,11 @@ function html([slug, title, desc, fn]) {
 ${fn()}
 ${slug==='imerologio'?`<script id="catalog" type="application/json">${JSON.stringify(samples).replace(/</g,'\\u003c')}</script>`:''}
 </main>
-<footer><div class="wrap"><div class="flinks"><a href="/syndromi">Συνδρομή</a>${OPEN?'<a href="/ypanaxorisi">Υπαναχώρηση</a>':''}<a href="/erotiseis">Ερωτήσεις</a><a href="/tekmiria">Κράτος</a><a href="/prothesmia">Προθεσμίες</a><a href="/methodos">Πώς βάζουμε βαθμό</a><a href="/methodos#allages">Διορθώσεις</a><a href="/aporrito">Προσωπικά στοιχεία</a><a href="/oroi">Όροι</a><a href="/arxaioi">Οι αρχαίοι</a></div>
+<footer><div class="wrap"><div class="flinks"><a href="/parathyraki/">Παραθυράκι</a><a href="/syndromi">Συνδρομή</a>${OPEN?'<a href="/ypanaxorisi">Υπαναχώρηση</a>':''}<a href="/erotiseis">Ερωτήσεις</a><a href="/tekmiria">Κράτος</a><a href="/prothesmia">Προθεσμίες</a><a href="/methodos">Πώς βάζουμε βαθμό</a><a href="/methodos#allages">Διορθώσεις</a><a href="/aporrito">Προσωπικά στοιχεία</a><a href="/oroi">Όροι</a><a href="/arxaioi">Οι αρχαίοι</a></div>
 <p>Ανεξάρτητη σελίδα, χωρίς κόμμα. Εκδότης: ${SELLER}. Δικά μας κείμενα με άδεια CC BY 4.0. Ενημερώθηκε στις ${day(SITE.updated)}.</p></div></footer>
-<script src="/assets/app.js?v=${stamp(JS)}" defer></script></body></html>
+<script src="/assets/app.js?v=${stamp(JS)}" defer></script>
+${slug==='parathyraki'?`<script src="/assets/choices.js?v=${stamp(decisions)}" defer></script>`:''}
+${slug==='kiniseis'?`<script src="/assets/plan.js?v=${stamp(plan)}" defer></script>`:''}</body></html>
 `;
 }
 
@@ -301,6 +336,8 @@ if(!staging)fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(path.join(OUT, 'assets'), { recursive: true });
 fs.writeFileSync(path.join(OUT, 'assets/app.css'), CSS);
 fs.writeFileSync(path.join(OUT, 'assets/app.js'), JS);
+fs.writeFileSync(path.join(OUT, 'assets/choices.js'), decisions);
+fs.writeFileSync(path.join(OUT, 'assets/plan.js'), plan);
 fs.writeFileSync(path.join(OUT, 'assets/icon.svg'), ICON);
 for (const f of fs.readdirSync(at('src/fonts'))) fs.copyFileSync(at('src/fonts', f), path.join(OUT, 'assets', f));
 const put = (slug, text) => {

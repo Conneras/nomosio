@@ -6,7 +6,7 @@ const statuses = ['Νόμος','Ανακοίνωση','Εξαγγελία','Αι
 const months = 'Ιαν Φεβ Μαρ Απρ Μαΐ Ιουν Ιουλ Αυγ Σεπ Οκτ Νοε Δεκ'.split(' ');
 const icon = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 6 6"/></svg>';
 
-module.exports=({moves,laws,soon,builtDay,updated,esc,lawNum,art,deadlines})=>{
+module.exports=({moves,tools,laws,soon,builtDay,updated,esc,lawNum,art,deadlines})=>{
   const ids=new Set();
   for(const n of NEWS){
     const u=new URL(n.url);
@@ -36,8 +36,10 @@ module.exports=({moves,laws,soon,builtDay,updated,esc,lawNum,art,deadlines})=>{
   const entry=(href,kind,title,terms='',row={})=>`<li${end(row)} data-words="${esc(terms)}"><a href="${href}"><span>${esc(kind)}</span><b>${esc(title)}</b></a></li>`;
   const index=[
     entry('/kiniseis','Δικαιώματα','Έξυπνες Κινήσεις','έξυπνη κίνηση δικαιώματα τρία βήματα'),
+    entry('/parathyraki/','Εργαλεία','Παραθυράκι','Υπολογισμός σύγκριση σεναρίων'),
+    ...tools.map(t=>entry('/parathyraki/#'+t.id,'Παραθυράκι',t.title,[t.label,t.teaser,t.rule].join(' '),moves.find(m=>m.id===t.move))),
     ...news.map(n=>entry('#nea-'+n.id,n.status,n.title,[n.keywords,n.lead,n.source,n.who,n.detail,n.action].join(' '),n)),
-    ...moves.filter(m=>!m.until||m.until>=builtDay).map(m=>entry('/kiniseis#mv-'+m.id,m.keywords?.includes('παραθυράκι')?'Παραθυράκι':'Οδηγός',m.short,[m.title,m.law,m.gain,m.keywords,...m.who,m.id].join(' '),m)),
+    ...moves.filter(m=>!m.until||m.until>=builtDay).map(m=>entry('/kiniseis#mv-'+m.id,'Οδηγός',m.short,[m.title,m.law,m.gain,m.keywords,...m.who,m.id].join(' '),m)),
     ...laws.map(l=>entry('/tekmiria/nomoi#law-'+lawNum(l.num).join('-'),l.num.split(' · ')[0],l.t,[l.s,...(l.facts||[])].join(' '))),
     ...deadlines.map(d=>entry('/prothesmia#ypologismos-'+d.id,'Υπολογισμός προθεσμίας',d.label,d.ask+' '+d.move)),
     entry('/prothesmia#imerologio','Ημερολόγιο','Πληρωμές και δηλώσεις','ΦΠΑ πληρωμή ημέρες προθεσμίες ΕΦΚΑ σύνταξη συντάξεις ΕΝΦΙΑ δόσεις ΑΠΔ ημερομηνίες'),
@@ -66,6 +68,10 @@ module.exports=({moves,laws,soon,builtDay,updated,esc,lawNum,art,deadlines})=>{
     <h1>Νέα και νόμοι με <mark class="hl">απλά λόγια</mark></h1>
     <div id="front-search" hidden role="search"><label>${icon}<span class="sr">Αναζήτηση σε νέα, νόμους και οδηγούς</span>
       <input id="lookup" type="search" autocomplete="off" placeholder="Ψάξε θέμα ή νόμο" aria-controls="matches"></label></div>
+    </div>
+    <div class="paths shortcuts">
+      <a href="/parathyraki/"><b>Παραθυράκι →</b>Σύγκρινε δύο επιλογές σε ευρώ</a>
+      <a href="/kiniseis/"><b>Έξυπνες Κινήσεις →</b>Δες τι δικαιούσαι σε 3 βήματα</a>
     </div>
     <div id="matches" hidden><div class="result-meta"><p id="results-count" role="status"></p><button class="clear" type="button" id="erase">Καθαρισμός</button></div><ul class="links">${index}</ul></div>
     <div id="edition" class="edition">${reading}${sidebar}</div></div>`;

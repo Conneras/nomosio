@@ -98,7 +98,7 @@ function saveReviewed(button){
  review.rows=[...result.saved,...result.rest];review.saved=ids.length;review.i=ids.length-1;
  review.lastRecord=result.next.records.at(-1);
  nextReview();
- if(find)syncCodes()
+ if(find)syncCodes(false,result.next.records.slice(-ids.length).map(p=>p.id))
 }
 function importOverview(){
  const who=review.owner,rows=reviewRows(review.rows,portfolio.records);

@@ -111,7 +111,7 @@ async function docManager(pid,secret,anchor,message=''){
  };
  for(const a of qa('[data-drop]',panel))a.onclick=()=>{
   const f=items[+a.dataset.drop];
-  ask(T('Permanently remove ','Οριστική διαγραφή ')+f.name+'?',T('Remove','Αφαίρεση'),async ok=>{
+  ask(T('Permanently remove ','Διαγραφή και των αγγελιών. Οριστική διαγραφή ')+f.name+'?',T('Remove','Αφαίρεση'),async ok=>{
    const next=structuredClone(portfolio),doc=next.records.find(r=>r.id===pid);
    doc.docs=doc.docs.filter(id=>id!==f.id);
    if(!fileCount(next))delete next.vault;
@@ -144,19 +144,19 @@ function backup(){
    '<small>'+T('Unencrypted text only. Attachments are stored separately and excluded.','Μη κρυπτογραφημένο κείμενο. Δεν περιλαμβάνονται συνημμένα.')+'</small></div>',
    btn('purge',T('Erase personal data','Διαγραφή δεδομένων'),'btn danger')+btn('restore-open',T('Restore a backup','Επαναφορά αντιγράφου'),'btn primary'))
  }
- const has=portfolio.records.length||portfolio.people.length;
+ const has=portfolio.records.length||portfolio.people.length||portfolio.purchases?.length;
  const action=(a,ic,title,copy)=>btn(a,I(ic,21)+'<span><b>'+title+'</b><small>'+copy+'</small></span>','safeOption');
  modal(T('Backup & data','Αντίγραφα και δεδομένα'),'<div class="docFields"><div class="message">'+propCount(portfolio.records.length)+' · '+docCount(fileCount(portfolio))+'<br>'+(syncBase?T('Family records sync. Keep a backup for private data.','Τα κοινά στοιχεία συγχρονίζονται. Κρατήστε αντίγραφο για τα προσωπικά σας δεδομένα.'):T('This browser only. Back up before changing devices.','Μόνο σε αυτή τη συσκευή. Κρατήστε αντίγραφο πριν αλλάξετε συσκευή.'))+'</div>'+
  backupNote()+
- (has?action('protected','lock-keyhole',T('Protected backup','Προστατευμένο αντίγραφο'),T('All holdings, estimates and documents.','Όλα τα ακίνητα, οι εκτιμήσεις και τα έγγραφα.')):'')+
+ (has?action('protected','lock-keyhole',T('Protected backup','Προστατευμένο αντίγραφο'),T('All holdings, estimates and documents.','Ακίνητα, αγγελίες, εκτιμήσεις και έγγραφα.')):'')+
  (syncBase?action('restore-open','folder-open',T('Restore private items','Επαναφορά προσωπικών στοιχείων'),T('Protected backup to this device only.','Από προστατευμένο αντίγραφο μόνο σε αυτή τη συσκευή.'))+action('family-open','users-round',T('Family sync','Συγχρονισμός'),T('Manage your account','Διαχείριση λογαριασμού')):action('restore-open','folder-open',T('Restore a backup','Επαναφορά αντιγράφου'),T('Open an Oikos backup or an older JSON file.','Άνοιγμα αντιγράφου Oikos ή παλαιότερου JSON.')))+
  (lastUndo?action('undo-open','rotate-ccw',T('Undo last change','Αναίρεση αλλαγής'),undoLabel):'')+
- (has?action('transfer','file-down',T('Transfer to Acre','Μεταφορά στο Acre'),T('Unencrypted JSON with map and ownership records only.','JSON χωρίς κρυπτογράφηση, μόνο με ακίνητα και δικαιώματα.')):'')+
+ (portfolio.records.length?action('transfer','file-down',T('Transfer to Acre','Μεταφορά στο Acre'),T('Unencrypted JSON with map and ownership records only.','JSON χωρίς κρυπτογράφηση, μόνο με ακίνητα και δικαιώματα.')):'')+
  '<small>'+vaultHint()+'</small>'+btn('credits',I('info',16)+T('About Oikos','Σχετικά με το Oikos'),'link')+error+'</div>',(has&&!syncBase?btn('purge',T('Erase personal data','Διαγραφή δεδομένων'),'btn danger'):'')+'<span class="spacer"></span>'+btn('close',T('Done','Τέλος'),'btn primary'))
 }
 function protectedBackup(){
  const existing=portfolio.vault;
- modal(T('Protected backup','Προστατευμένο αντίγραφο'),'<div class="docFields"><p>'+T('Includes all personal properties, family members, reminders, estimates, payments and saved files. Demo records are excluded.','Περιλαμβάνει όλα τα προσωπικά ακίνητα, μέλη, υπενθυμίσεις, εκτιμήσεις, κινήσεις και αρχεία. Τα δείγματα εξαιρούνται.')+'</p>'+
+ modal(T('Protected backup','Προστατευμένο αντίγραφο'),'<div class="docFields"><p>'+T('Includes all personal properties, family members, reminders, estimates, payments and saved files. Demo records are excluded.','Περιλαμβάνει όλα τα προσωπικά ακίνητα, αγγελίες, μέλη, υπενθυμίσεις, εκτιμήσεις, κινήσεις και αρχεία. Τα δείγματα εξαιρούνται.')+'</p>'+
  (existing?'<div class="message">'+T('Use your document vault password.','Χρησιμοποιήστε τον κωδικό εγγράφων.')+'</div>':'')+secretFields(!existing)+error+'</div>',btn('data',T('Back','Πίσω'),'btn')+'<button id="archive" class="btn primary">'+I('download',16)+T('Download','Λήψη')+'</button>');
  const b=$('archive');
  b.onclick=()=>workButton(b,async()=>{
@@ -182,8 +182,9 @@ function restoreOpen(){
   const result=plain(f)?{data:validPortfolio(JSON.parse(await f.text())),files:new Map()}:await readArchive(new Uint8Array(await f.arrayBuffer()),pass);
   if(!b.isConnected||input.files[0]!==f)return;
   const d=result.data,old=portfolio,damaged=broken;
-  const counts=v=>propCount(v.records.length)+' · '+many(v.people.length,T('member','μέλος'),T('members','μέλη'))+' · '+docCount(fileCount(v));
-  modal(T('Check restore','Έλεγχος επαναφοράς'),'<div class="docFields"><div><small>'+T('Current portfolio','Τρέχον χαρτοφυλάκιο')+'</small><b>'+(damaged?T('Unreadable data','Μη αναγνώσιμα στοιχεία'):counts(old))+'</b></div><div><small>'+esc(f.name)+'</small><b>'+counts(d)+'</b></div><div class="warning">'+T('This replaces all current records, estimates and documents. Make a backup first.','Θα αντικατασταθούν όλα τα τρέχοντα στοιχεία, εκτιμήσεις και έγγραφα. Κρατήστε πρώτα αντίγραφο.')+'</div>'+error+'</div>',cancel()+'<button id="acceptRestore" class="btn primary">'+T('Replace portfolio','Αντικατάσταση')+'</button>');
+  const counts=v=>propCount(v.records.length)+' · '+many(v.people.length,T('member','μέλος'),T('members','μέλη'))+' · '+docCount(fileCount(v))+' · '+(v.purchases?.length||0)+' αγγελίες';
+  modal(T('Check restore','Έλεγχος επαναφοράς'),'<div class="docFields"><div><small>'+T('Current portfolio','Τρέχον χαρτοφυλάκιο')+'</small><b>'+(damaged?T('Unreadable data','Μη αναγνώσιμα στοιχεία'):counts(old))+'</b></div><div><small>'+esc(f.name)+'</small><b>'+counts(d)+'</b></div><div class="warning">'+T('This replaces all current records, estimates and documents. Make a backup first.','Θα αντικατασταθούν όλα τα ακίνητα, οι αγγελίες, οι εκτιμήσεις και τα έγγραφα. Κρατήστε πρώτα αντίγραφο.')+'</div>'+error+'</div>',cancel()+'<button id="acceptRestore" class="btn primary">'+T('Replace portfolio','Αντικατάσταση')+'</button>');
+  if(!damaged)nmExchange.offerMerge(d,old);
   const yes=$('acceptRestore');
   yes.onclick=()=>workButton(yes,async()=>{
    if(result.files.size)await storeFiles(d.vault,result.files);
@@ -191,14 +192,14 @@ function restoreOpen(){
     if(result.files.size)await clearOldFiles(d);
     if(yes.isConnected)warn(fileError());return
    }
-   resetParcels();wealthOwner='';dismiss();clearFilter();expanded=false;tab='properties';render(true);$('page').scrollTop=0;
+   nmMarket.clear();resetParcels();wealthOwner='';dismiss();clearFilter();expanded=false;tab='properties';render(true);$('page').scrollTop=0;
    if(damaged)return notice(T('Restored. Earlier encrypted files may remain locally.','Έγινε επαναφορά. Ίσως παρέμειναν προηγούμενα κρυπτογραφημένα αρχεία.'));
    try{await clearOldFiles(old);notice(T('Restored. Use ΚΑΕΚ to match parcels.','Επαναφορά. Πατήστε ΚΑΕΚ για εύρεση ορίων.'))}catch{notice(T('Restored. Older encrypted files may remain locally.','Έγινε επαναφορά. Ίσως παρέμειναν παλιότερα κρυπτογραφημένα αρχεία.'))}
   })
  },secretError)
 }
 function transferModal(){
- modal(T('Transfer to Acre','Μεταφορά στο Acre'),'<div class="docFields"><div class="warning">'+T('This unencrypted JSON contains names, rights, shares, addresses and parcel codes. Keep it private. Files and values stay out.','Το JSON δεν έχει κρυπτογράφηση. Περιέχει ονόματα, δικαιώματα, ποσοστά, διευθύνσεις και ΚΑΕΚ. Φυλάξτε το ιδιωτικά. Δεν περιλαμβάνει αρχεία και αξίες.')+'</div><p>'+T('In Acre, select Family portfolio and Backup & restore. Back up Acre first. Restoring replaces its family map. The two apps do not sync automatically.','Στο Acre, επιλέξτε Family portfolio και Backup & restore. Κρατήστε πρώτα αντίγραφο. Η επαναφορά αντικαθιστά τον οικογενειακό χάρτη του Acre. Δεν υπάρχει αυτόματος συγχρονισμός.')+'</p><a href="https://acre-property-scout.bloomycuckoo512.chatgpt.site" target="_blank" rel="noopener noreferrer">'+T('Open Acre','Άνοιγμα Acre')+'</a></div>',cancel()+btn('export',I('download',17)+T('Download JSON','Λήψη JSON'),'btn primary'))
+ modal(T('Transfer to Acre','Μεταφορά στο Acre'),'<div class="docFields"><div class="warning">'+T('This unencrypted JSON contains names, rights, shares, addresses and parcel codes. Keep it private. Files and values stay out.','Το JSON δεν έχει κρυπτογράφηση. Περιέχει ονόματα, δικαιώματα, ποσοστά, διευθύνσεις και ΚΑΕΚ. Φυλάξτε το ιδιωτικά. Δεν περιλαμβάνει αρχεία και αξίες.')+'</div><p>'+T('In Acre, select Family portfolio and Backup & restore. Back up Acre first. Restoring replaces its family map. The two apps do not sync automatically.','Στο Acre, επιλέξτε Family portfolio και Backup & restore. Κρατήστε πρώτα αντίγραφο. Η επαναφορά αντικαθιστά τον οικογενειακό χάρτη του Acre. Δεν υπάρχει αυτόματος συγχρονισμός.')+'</p></div>',cancel()+btn('export',I('download',17)+T('Download JSON','Λήψη JSON'),'btn primary'))
 }
 function undoOpen(){
  if(!lastUndo)return;
@@ -206,12 +207,12 @@ function undoOpen(){
 }
 function undoNow(){
  if(!lastUndo||!commit(lastUndo,true,'no-undo'))return;
- wealthOwner='';resetParcels();dismiss();clearFilter();expanded=false;tab='properties';render(true);$('page').scrollTop=0;syncCodes();
+ wealthOwner='';resetParcels();dismiss();clearFilter();expanded=false;tab='properties';render(true);$('page').scrollTop=0;
  notice(T('Change undone','Έγινε αναίρεση'))
 }
 async function erasePersonal(b){
  const prior=portfolio;
- if(!commit(fresh(),true,'recovery'))return;
+ if(!commit(fresh(),true,'recovery'))return;nmMarket.clear();
  try{localStorage.removeItem(key+'-prepared')}catch{}
  wealthOwner='';resetParcels();dismiss();clearFilter();tab='properties';expanded=false;render(true);$('page').scrollTop=0;
  try{await clearOldFiles(prior);notice(T('Personal records removed','Τα στοιχεία διαγράφηκαν'))}

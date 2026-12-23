@@ -83,11 +83,11 @@ function commit(next,personal=false,manner='edit'){
  demo=false;db=portfolio=next;queueFamily();return true
 }
 function header(){
- const pages=[['properties','house',T('Properties','Ακίνητα')],['map','map',T('Map','Χάρτης')],['family','users-round',T('Family','Οικογένεια')],['wealth','chart-no-axes-column',T('Finances','Οικονομικά')]];
+ const pages=[['properties','house',T('Properties','Ακίνητα')],['map','map',T('Map','Χάρτης')],['family','users-round',T('Family','Οικογένεια')],['wealth','chart-no-axes-column',T('Finances','Οικονομικά')],['market','search',T('Market','Αγορά')]];
  const sizeText=bigText?T('Standard text','Κανονικά γράμματα'):T('Larger text','Μεγαλύτερα γράμματα');
  const size=btn('type-size',bigText?'Α−':'Α+','sizeBtn','title="'+sizeText+'" aria-label="'+sizeText+'"');
  const add=btn('choose-add',I('plus',20)+T('Add','Προσθήκη'),'btn primary add');
- const first=tab==='properties'&&!demo&&!db.records.length;
+ const first=tab==='market'||tab==='properties'&&!demo&&!db.records.length;
  $('header').innerHTML='<a class="brand" href="/" aria-label="Νομόσιο"><img src="/assets/icon.svg" alt="">Νομόσιο</a><nav>'+pages.map(([id,ic,n])=>btn('nav-'+id,I(ic,21)+n,tab===id?'active':'',tab===id?'aria-current="page"':'')).join('')+'</nav><div class="actions">'+size+btn('lang',I('globe',17)+lang.toUpperCase()+I('chevron-down',14),'lng','title="'+T('Language','Γλώσσα')+'"')+(first?'':add)+'</div>';
 }
 const flag=()=>btn('switch',(syncBase&&!demo?T('Shared','Κοινά'):T(demo?'Example':'My data',demo?'Δείγμα':'Δικά μου'))+I('chevron-down',13),'flag'+(demo?'':' mine'));
@@ -157,6 +157,7 @@ function mapUI(){
  $('mapui').innerHTML='<div class="topmap">'+searchBar()+cadBtn()+filterBtn()+'</div>'+ib('layers','layers',l,'layers floating')+'<div class="maptools">'+ib('frame','locate-fixed',a,'floating')+'<div class="zooms floating">'+ib('in','plus',T('Zoom in','Μεγέθυνση'))+ib('out','minus',T('Zoom out','Σμίκρυνση'))+'</div></div>'+btn('world',I('earth',17)+T('World view','Παγκόσμιος'),'world floating')+'<div class="credit"><span hidden id="boundaryCredit"></span>'+(online?'<a target="_blank" rel="noopener noreferrer" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>':'')+btn('credits',online?I('info',14):'Natural Earth · GeoNames '+I('info',13))+'</div>';
 }
 function page(){
+ if(tab==='market')return nmMarket.view();
  if(tab==='wealth')return wealthPage();
  if(tab==='properties')return propertyHome();
  $('page').innerHTML='<div class="pagewrap"><div class="inline heading"><h1>'+T('Family members','Μέλη οικογένειας')+'</h1>'+flag()+'</div>'+familyPanel()+familyTools()+
@@ -180,6 +181,7 @@ function filters(b,who){
 }
 function handleAction(a,b){
  if(lockedOut||!account)return;
+ if(a.startsWith('buy-'))return nmMarket.action(a.slice(4),b);
  if(a.startsWith('nm-'))return nmAction(a,b);
  if(a.startsWith('ledger-'))return ledgerAction(a,b);
  if(a.startsWith('org-'))return organizerAction(a,b);

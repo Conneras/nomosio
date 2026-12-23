@@ -16,6 +16,7 @@ function addMenu(){
 function firstHome(){
  const title=db.people.length?T('Add your first property','Προσθέστε το πρώτο ακίνητο'):homeHeading();
  return '<div class="introWrap"><section class="intro"><div class="oia" aria-hidden="true"></div><div class="introContent"><h1>'+title+'</h1><p>'+T('Start with your E9. Check each property on the map and compare options in euros.','Ξεκινήστε με το Ε9. Δείτε κάθε ακίνητο στον χάρτη, βρείτε Κινήσεις και συγκρίνετε επιλογές σε ευρώ.')+'</p>'+addChoices()+
+ (demo?'':nmMarket.invite())+
  '<div class="introActions">'+btn('demo',I('eye',19)+T('See example','Παράδειγμα'),'link')+(syncBase?'':btn('restore-open',I('folder-open',19)+T('Restore backup','Έχω αντίγραφο'),'link'))+'</div></div></section>'+
  '<div class="introNote">'+familyLink()+expiryReminder()+'</div></div>'
 }
@@ -68,7 +69,7 @@ function propertyHome(){
  btn('filter-home',I('sliders-horizontal',19)+T('Filters','Φίλτρα'),'btn outline'+(limitsOn()?' selected':''))+'</div>';
  const demoLine=demo?'<div class="tryBar"><b>'+T('Example · Fictional records','Παράδειγμα με υποθετικά στοιχεία')+'</b>'+btn('mine',T('My properties','Τα δικά μου ακίνητα'),'btn outline')+'</div>':'';
  $('page').innerHTML='<div class="pagewrap homes">'+demoLine+'<div class="inline split homeHead"><h1>'+(demo?T('Sample properties','Δείγμα ακινήτων'):homeHeading())+'</h1>'+
- (demo?'':btn('data',I('shield-check',19)+T('Backup','Αντίγραφο'),'link'))+'</div>'+familyLine()+expiryReminder()+'<div id="homeAttention">'+organizerHome()+'</div><div id="boundaryLine">'+boundaryLine()+'</div>'+bar+
+ (demo?'':btn('data',I('shield-check',19)+T('Backup','Αντίγραφο'),'link'))+'</div>'+familyLine()+(!demo&&db.purchases?.length?nmMarket.invite():'')+expiryReminder()+'<div id="homeAttention">'+organizerHome()+'</div><div id="boundaryLine">'+boundaryLine()+'</div>'+bar+
  '<div id="rows">'+propertyList(visible())+'</div></div>'
 }
 function homeRow(p,issues){

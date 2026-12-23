@@ -123,7 +123,7 @@ async function requestParcel(code,point=null){
  }
  rejectParcel('missing')
 }
-let parcelGeneration=0,refreshQueued=false;
+let parcelGeneration=0,refreshQueued=new Set();
 function findParcel(raw,force=false){
  const code=baseCode(raw);
  if(!code)return Promise.reject({reason:'invalid'});
@@ -137,7 +137,7 @@ function findParcel(raw,force=false){
  }).finally(()=>{if(pendingParcels.get(code)===task)pendingParcels.delete(code)});
  pendingParcels.set(code,task);return task
 }
-function resetParcels(){parcelGeneration++;refreshQueued=false;parcels.clear();pendingParcels.clear();parcelIssues.clear();focusParcel=null}
+function resetParcels(){parcelGeneration++;refreshQueued=new Set();parcels.clear();pendingParcels.clear();parcelIssues.clear();focusParcel=null}
 function mappedPoint(p){
  let match=lookupFor(p);return match?{...p,lat:match.lat,lng:match.lng,approx:false}:p
 }
@@ -185,7 +185,7 @@ function searchCad(raw=''){
  '<small>'+T('Use the 12-digit parcel code or the full ΚΑΕΚ with unit numbers.','Δώστε τον 12ψήφιο κωδικό γεωτεμαχίου ή ολόκληρο τον ΚΑΕΚ με αριθμούς ιδιοκτησίας.')+'</small>'+
  btn('demo-cad',I('landmark',16)+T('Try the Greek Parliament plot','Δοκιμή με το γεωτεμάχιο της Βουλής'),'link')+
  '<div class="message">'+disclosure()+'</div>'+pickEntry()+
- (ids.length?'<div class="cadSync"><b>'+T('Family portfolio','Χαρτοφυλάκιο')+'</b><small id="syncProgress">'+syncStatus()+'</small><small>'+T('Matching all codes also refreshes them each time you open Oikos.','Η εύρεση όλων των ΚΑΕΚ ενεργοποιεί αυτόματη ανανέωση κάθε φορά που ανοίγετε το Oikos.')+'</small>'+btn('sync',I('refresh-cw',16)+T('Match all saved codes','Εύρεση όλων των ΚΑΕΚ'),'btn outline')+'</div>':'')+
+ (ids.length?'<div class="cadSync"><b>'+T('Family portfolio','Χαρτοφυλάκιο')+'</b><small id="syncProgress">'+syncStatus()+'</small><small>'+T('One lookup for this session only.','Αναζήτηση μία φορά για αυτή τη συνεδρία.')+'</small>'+btn('sync',I('refresh-cw',16)+T('Match all saved codes','Εύρεση όλων των ΚΑΕΚ'),'btn outline')+'</div>':'')+
  '<small>'+officialLink()+' · '+T('Boundaries are for reference.','Ενδεικτική απεικόνιση ορίων.')+'</small>'+error+'</div>',cancel()+btn('search-cad',cadIcon()+T('Show boundary','Προβολή ορίων'),'btn primary'));
  $('parcelSearch').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();runSearch()}};
  $('parcelSearch').focus()
@@ -201,7 +201,7 @@ function boundaryDialog(){
  const count=portfolio.records.filter(p=>propertyCode(p)&&!lookupFor(p)).length;
  const text=busySync?T('Looking up your parcels…','Αναζήτηση γεωτεμαχίων…'):!count?
     T('All available parcel boundaries are on your map.','Όλα τα διαθέσιμα όρια εμφανίζονται στον χάρτη σας.'):
-    T('Match saved codes and refresh them when you open Oikos on this device.','Εύρεση ορίων και αυτόματη ανανέωση όταν ανοίγετε το Oikos εδώ.');
+    T('Match the saved codes once.','Εύρεση ορίων για αυτή τη συνεδρία.');
  modal(T('Parcel boundaries','Όρια γεωτεμαχίων'),'<div class="docFields"><b id="syncProgress">'+syncStatus()+'</b><p'+(busySync?' id="boundaryWaiting"':'')+'>'+text+'</p><small>'+disclosure()+'</small><small>'+extentNote()+'</small>'+error+'</div>',cancel()+(busySync||!count?'':btn('sync',T('Find boundaries','Εύρεση ορίων'),'btn primary')))
 }
 function refreshBoundaryLine(){
@@ -272,7 +272,7 @@ function paintParcels(){
  }
 }
 function codeField(p){
- return '<div class="full cadField" id="cadField"><div class="inline"><div class="flex">'+field(T('ΚΑΕΚ · optional','ΚΑΕΚ · προαιρετικό'),inp('kaek',p.kaek||'',T('12 digits or more','12 ψηφία ή πλήρης ΚΑΕΚ')))+'</div>'+btn('form-find',cadIcon()+T('Locate','Εύρεση'),'btn outline')+'</div><div id="cadInfo" hidden><label class="inline"><input type="checkbox" id="autoCad" '+(p.autoParcel===true?'checked':'')+'>'+T('Match boundaries automatically','Αυτόματη εύρεση ορίων')+'</label><small>'+disclosure()+'</small><div id="cadResult" role="status"></div></div><details class="pickMore"><summary>'+T('Find without a ΚΑΕΚ','Εντοπισμός χωρίς ΚΑΕΚ')+'</summary>'+pickEntry()+'</details></div>'
+ return '<div class="full cadField" id="cadField"><div class="inline"><div class="flex">'+field(T('ΚΑΕΚ · optional','ΚΑΕΚ · προαιρετικό'),inp('kaek',p.kaek||'',T('12 digits or more','12 ψηφία ή πλήρης ΚΑΕΚ')))+'</div>'+btn('form-find',cadIcon()+T('Locate','Εύρεση'),'btn outline')+'</div><div id="cadInfo" hidden><label class="inline"><input type="checkbox" id="autoCad" >'+T('Look up boundaries now','Αναζήτηση ορίων τώρα')+'</label><small>'+disclosure()+'</small><div id="cadResult" role="status"></div></div><details class="pickMore"><summary>'+T('Find without a ΚΑΕΚ','Εντοπισμός χωρίς ΚΑΕΚ')+'</summary>'+pickEntry()+'</details></div>'
 }
 function wireCadField(){
  const change=()=>{
@@ -298,34 +298,34 @@ async function fetchForForm(){
   formMatch(r,true);return r
  }catch(e){if(output.isConnected&&baseCode(input.value)===code)output.textContent=cadMessage(e.reason)}
 }
-async function syncCodes(explicit=false){
+async function syncCodes(explicit=false,requested=[]){
+ const selected=new Set(requested);
  if(lockedOut)return;
- if(busySync){if(!explicit)refreshQueued=true;else warn(T('A refresh is in progress. Try again when it finishes.','Η ανανέωση βρίσκεται σε εξέλιξη. Δοκιμάστε ξανά μόλις ολοκληρωθεί.'));return}
+ if(busySync){if(!explicit)requested.forEach(id=>refreshQueued.add(id));else warn(T('A refresh is in progress. Try again when it finishes.','Η ανανέωση βρίσκεται σε εξέλιξη. Δοκιμάστε ξανά μόλις ολοκληρωθεί.'));return}
  const progress=explicit?$('syncProgress'):null;
  const cancelled=()=>lockedOut||generation!==parcelGeneration||explicit&&(!progress?.isConnected||progress!==$('syncProgress'));
- const codes=[...new Set(portfolio.records.filter(p=>explicit||p.autoParcel===true).map(propertyCode).filter(Boolean))];
+ const codes=[...new Set(portfolio.records.filter(p=>explicit||selected.has(p.id)&&p.autoParcel===true).map(propertyCode).filter(Boolean))];
  if(!codes.length)return;
  const generation=parcelGeneration;busySync=true;refreshBoundaryLine();
  try{
   for(const code of codes){
    if(cancelled())return;
-   if(!portfolio.records.some(p=>propertyCode(p)===code&&(explicit||p.autoParcel)))continue;
+   if(!portfolio.records.some(p=>propertyCode(p)===code&&(explicit||selected.has(p.id)&&p.autoParcel)))continue;
    try{await findParcel(code,explicit)}catch{}
    if($('syncProgress'))$('syncProgress').textContent=syncStatus();
    if(tab==='properties'&&$('boundaryLine'))$('boundaryLine').innerHTML=boundaryLine()
   }
   if(cancelled())return;
   if(explicit){
-    const changed=structuredClone(portfolio);
-    for(let p of changed.records)if(codes.includes(propertyCode(p)))p.autoParcel=true;
-    if(!commit(changed,true,'sync'))return;
     if($('syncProgress'))dismiss();clearFilter();tab='map';expanded=false;render(true);notice(syncStatus())
   }else if(!demo&&!focusParcel){if(tab==='map'){side();frame()}else if(tab==='properties'&&$('rows'))$('rows').innerHTML=propertyList(visible())}
  }finally{
   busySync=false;refreshBoundaryLine();
-  // Imports and restores may finish during a previous automatic refresh.
-  // Re-read consent on the current portfolio. Cached codes will be reused.
-  if(refreshQueued){refreshQueued=false;if(!lockedOut)await syncCodes()}
+  // Never look up a previously saved parcel on a new import.
+  if(refreshQueued.size){
+   const ids=[...refreshQueued];refreshQueued.clear();
+   if(!lockedOut)await syncCodes(false,ids)
+  }
   if(!lockedOut&&$('boundaryWaiting')?.isConnected)boundaryDialog()
  }
 }

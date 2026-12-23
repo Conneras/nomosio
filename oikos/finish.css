@@ -1,6 +1,6 @@
-/* Keep the four destinations visible on small screens. */
+/* Keep the five destinations visible on small screens. */
 @media(max-width:780px){
- nav{display:grid;grid-template-columns:22fr 20fr 28fr 30fr}
+ nav{display:grid;grid-template-columns:18fr 16fr 25fr 25fr 16fr}
  nav button{min-width:0;padding:0 2px;height:100%;justify-content:center;letter-spacing:-.02em;font-size:min(.8rem,3.55vw)}
 }
 @media(min-width:781px) and (max-width:1010px){

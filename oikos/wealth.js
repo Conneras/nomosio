@@ -85,7 +85,7 @@ function wealthPage(){
  $('page').innerHTML='<div class="pagewrap moneyPage"><div class="inline heading"><h1>'+T('Finances','Οικονομικά')+'</h1>'+flag()+'</div><div class="wealthTools">'+
  '<label class="inline">'+I('users-round',18)+sel('wealthOwner',options,wealthOwner)+'</label>'+btn('data',I('shield-check',17)+T('Backup','Αντίγραφο'),'btn outline')+'</div>'+
  (demo?'<div class="demoNote">'+I('info',17)+T('Demo values are fictional. Changes here reset on reload.','Ενδεικτικές αξίες επίδειξης. Οι αλλαγές χάνονται με ανανέωση.')+'</div>':'<div class="demoNote">'+I('lock-keyhole',17)+T('Finances stay here. Keep a backup.','Τα οικονομικά μένουν εδώ. Κρατήστε αντίγραφο.')+'</div>')+
- ledgerHome()+acreHome()+
+ ledgerHome()+acreHome()+(rows.length?btn('buy-strategy',I('chart-no-axes-column',20)+'<span><b>Σενάρια πενταετίας</b><small>Διατήρηση, πώληση, μίσθωση ή έργα</small></span>'+I('chevron-right',18),'mkInvite'):'')+
  (!db.records.length?empty(false):!rows.length?'<div class="empty">'+T('This member has no properties.','Το μέλος δεν έχει ακίνητα.')+'</div>':
  summary+(skipped?'<p class="issueLine">'+skipped+T(' excluded. Review ownership and duplicate codes below.',' εκτός συνόλων. Ελέγξτε δικαιώματα και διπλές εγγραφές παρακάτω.')+'</p>':'')+
  '<div class="wealthBody"><section class="assetList"><h3>'+T('Property estimates','Εκτιμήσεις ακινήτων')+'</h3>'+list+'</section>'+panel+'</div>')+'</div>';

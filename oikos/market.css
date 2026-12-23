@@ -1,0 +1,91 @@
+.mkInvite,.mkTop,.mkActions,.mkLine{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.mkTop,.mkLine{justify-content:space-between}
+.mkInvite{width:100%;margin-top:10px;display:grid;grid-template-columns:auto 1fr auto;text-align:left;background:var(--wash);color:var(--active);border-radius:14px;padding:12px 16px}
+.mkInvite small,.mkCard small,.mkPage small,.mkPage p,.mkBox p,.mkMore small{display:block;color:#43536c;font-size:.95rem;line-height:1.55}
+.mkInvite:hover,.mkCard:hover{background:#edf3ff;border-color:#95b3fa}
+.mkPage{max-width:980px;margin:auto;display:flex;flex-direction:column;gap:20px;line-height:1.5;overflow-wrap:anywhere}
+.mkPage h1,.mkPage h2,.mkPage h3,.mkPage p{margin:0}
+.mkPage h1{font-size:clamp(1.65rem,3vw,2.2rem);line-height:1.25}
+.mkPage h2{font-size:1.3rem;letter-spacing:-.03em}
+.mkPage h3{margin-top:14px}
+.mkPage .nmTabs{flex-wrap:wrap}
+.mkActions{margin:10px 0 16px}
+.mkPage .mkActions{margin:0}
+.mkPage .btn,.mkBox .btn,.mkDialog .btn,.mkActions .btn,.mkPage .link,.mkPage summary,.mkMore summary{min-height:44px;white-space:normal;height:auto}
+.mkStart{display:grid;justify-items:start;gap:12px;background:#1d3fb0;color:white;border-radius:20px;padding:clamp(18px,4vw,36px);margin-bottom:18px}
+.mkStart p{color:#f3f5ff;max-width:63ch}
+.mkStart h2{font-size:clamp(1.3rem,2.8vw,1.8rem);color:white}
+.mkStart .btn{border:none;background:#ffe45c;color:#172444}
+.mkFilters,.mkCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));align-items:end;gap:14px;margin:12px 0}
+.mkCards{grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));align-items:stretch}
+.mkCard,.mkBox,.mkNotice,.mkTotal{background:white;border:1px solid #d5deeb;border-radius:15px;margin:12px 0;padding:16px;text-align:left;overflow-wrap:anywhere}
+.mkCard{margin:0;display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0}
+.mkCard strong,.mkTotal strong{font-size:1.45rem;font-weight:720;letter-spacing:-.03em;color:var(--active)}
+.mkCard strong{margin-top:auto}
+.mkCard span,.mkTag{font-size:.92rem;color:var(--active);font-weight:640}
+.mkTag{background:var(--wash);border-radius:7px;align-self:start;padding:4px 8px}
+.mkTotal,.mkBox{background:#f4f7ff;border-color:#e0e7f9}
+.mkNotice{background:#fff8df;border-color:#eedb9c;color:#5a400a}
+.mkNotice li,.mkBox li{margin-top:6px}
+.mkNotice ul,.mkBox ul{margin:6px 0;padding-left:22px}
+.mkLine{gap:4px 12px;padding:8px 0;border-bottom:1px solid #dbe3f0;font-variant-numeric:tabular-nums}
+.mkLine b{margin-left:auto;text-align:right}
+.mkPage .field{font-size:1rem;margin:0;min-width:0}
+.mkPage .field input,.mkPage .field select,.mkDialog textarea{width:100%;font-size:1rem;min-height:46px;min-width:0;padding:10px;border:1px solid #c5cfe0;border-radius:10px}
+.mkDialog[open]{width:min(640px,95vw)}
+.mkDialog .nmPair{align-items:end}
+.mkDialog .nmTabs button{flex:1 1 5.2rem;padding:8px}
+.mkMore{padding:10px 0;border-top:1px solid #dae2ef}
+.mkMore summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;color:var(--active);font-weight:640}
+.mkMore summary::after{content:"+";font-size:1.4rem}
+.mkMore[open] summary::after{content:"−"}
+.mkMore .field,.mkActions+.mkBox{margin-top:10px}
+.mkDialog .mkNotice,.mkDialog .mkBox,.mkDialog .mkTotal{margin:0}
+.mkDialog #mkZones:empty,.mkDialog #mkPreview:empty{display:none}
+.mkDialog #mkZones{max-height:215px;overflow:auto}
+.mkDialog #mkZones button{white-space:normal;text-align:left;min-height:44px}
+.mkDialog a{color:var(--active);text-decoration:underline;text-underline-offset:3px}
+#mkRegistry{padding-top:12px;border-top:1px solid #d2dcec}
+#mkDesk{min-width:0}
+#mkDesk>.field{margin:14px 0}
+.mkPage button:focus-visible,.mkDialog button:focus-visible{outline:3px solid #3167c8;outline-offset:3px}
+@media(min-width:781px) and (max-width:1140px){
+ #header nav{gap:12px;margin-left:17px}
+ #header nav button{gap:3px;font-size:.91rem}
+ #header nav svg,.actions .add svg{display:none}
+}
+@media(max-width:780px){
+ #header nav button{flex:1 1 0;min-width:0;font-size:clamp(.72rem,3.2vw,.875rem);padding:0 1px}
+ #header nav button:nth-child(3),#header nav button:nth-child(4){flex-grow:1.35}
+ .mkPage{gap:14px}
+ .mkActions{gap:8px}
+ .mkPage .mkActions button{flex:1 1 8rem;padding:8px}
+ .mkPage .nmTabs button{flex:1 1 5rem;padding:8px;font-size:.92rem}
+ .mkFilters{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .mkDialog .nmTabs{display:grid;grid-template-columns:1fr 1fr}
+ .mkPage .mkTop{gap:2px 6px}
+ .mkCard{gap:4px}
+ .mkDialog .nmPair .field{font-size:.94rem}
+}
+@media(max-width:365px){
+ #header nav button{font-size:.68rem}
+ .mkPage .mkActions svg{display:none}
+ .mkDialog .nmPair{grid-template-columns:1fr}
+}
+#header .brand{display:flex;align-items:center;gap:8px}
+#header nav .active:after{background:var(--active)}
+.mkPage{padding-top:26px;padding-bottom:38px}
+@media(max-width:780px){.mkPage{padding-top:16px}}
+.mkPage .mkBadge{font-variant-numeric:tabular-nums;margin-left:6px}
+@media(max-width:780px){
+ #header nav{display:grid;grid-template-columns:18fr 17fr 24fr 25fr 16fr}
+ #header nav button{min-width:0;font-size:min(.875rem,3.38vw);line-height:1.28}
+ .mkPage .mkViews{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+ .mkPage .mkViews:has(button:nth-child(4)){grid-template-columns:1fr 1fr}
+ .mkPage .mkViews button{padding:7px 3px;font-size:min(.98rem,3.92vw)}
+ .mkViews .mkBadge{display:none}
+ .mkPage .mkTop p{font-size:.92rem}
+ .mkFilters .field,.large .mkFilters .field{grid-column:auto;font-size:.95rem}
+ .mkFilters select,.mkFilters input{padding:8px!important;font-size:1rem!important}
+}
+#ys-data{display:grid;gap:12px;min-width:0} #ys-result .mkBox{margin:8px 0}

@@ -278,6 +278,6 @@ const acreMarket=(()=>{
    if(district)show(p,district,b.dataset.origin==='detail');
   }
  }
- return {home,detail,action,compare,adjusted,load,exact,outcome};
+ return {home,detail,action,compare,adjusted,load,exact,outcome,searchIndex,source};
 })();
 Object.assign(globalThis,{acreHome:acreMarket.home,acreDetail:acreMarket.detail,acreAction:acreMarket.action});

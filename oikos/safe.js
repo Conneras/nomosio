@@ -108,7 +108,12 @@ function validPortfolio(data,withPrivate=false){
    for(const id of x.docs){ensure(validId(id)&&!files.has(id));files.add(id)}
    p.docs=[...x.docs]
   }
+  if(withPrivate&&x.purchase!=null)p.purchase=structuredClone(nmBuy.validate(x.purchase,nmDate()));
   next.records.push(p)
+ }
+ if(withPrivate){
+  if(data.purchases!=null)next.purchases=structuredClone(nmBuy.validList(data.purchases,nmDate()));
+  nmBuy.validList([...(next.purchases||[]),...next.records.flatMap(p=>p.purchase?[p.purchase]:[])],nmDate())
  }
  return next
 }
@@ -133,7 +138,7 @@ async function archivePortfolio(data,secret,getFile){
   total+=stored.length;if(total>maxVault)throw Error('size');
   files.push(stored);sizes.push(stored.length)
  }
- const meta={version:4,records:data.records,people:data.people,vault:data.vault||null,sizes};
+ const meta={version:4,purchases:data.purchases||[],records:data.records,people:data.people,vault:data.vault||null,sizes};
  validPortfolio(meta,true);
  const encrypted=await seal(key,manifest(meta,files),'OIKOS04');
  return joinBytes(safeTag,hexBytes(secret.info.salt),encrypted)

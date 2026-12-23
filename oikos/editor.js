@@ -20,7 +20,7 @@ function details(p){
  const location=lookupFor(p)?T('Mapped parcel','Όρια γεωτεμαχίου'):p.approx?T('Approximate pin','Ενδεικτική θέση'):T('Your coordinates','Δικές σας συντεταγμένες');
  const info='<div class="details">'+dl(T('Type','Είδος'),typeName(p.type))+dl(T('Area','Εμβαδόν'),p.area?fmt(p.area)+' '+T('m²','τ.μ.'):'—')+(p.address?dl(T('Street or locality','Οδός ή τοποθεσία'),p.address):'')+(p.cc==='GR'?dl('ΚΑΕΚ',p.kaek||'—'):'')+(!p.approx?dl(T('Coordinates','Συντεταγμένες'),p.lat+', '+p.lng):'')+'</div>';
  modal(esc(label(p)),'<div class="inline city">'+shot(p)+'<div class="flex"><h3>'+esc(displayPlace(p))+', '+esc(country(p.cc))+'</h3><small>'+location+'</small></div></div>'+
- '<hr><h3>'+T('Who owns it','Σε ποιον ανήκει')+'</h3>'+owned+'<hr>'+nmEntry(p)+info+organizerDetail(p)+detailLinks(p)+cadDetails(p)+
+ '<hr><h3>'+T('Who owns it','Σε ποιον ανήκει')+'</h3>'+owned+'<hr>'+nmEntry(p)+nmMarket.acquired(p)+info+organizerDetail(p)+detailLinks(p)+cadDetails(p)+
  (demo?'<small>'+T('Example only. Edits reset on reload.','Παράδειγμα. Οι αλλαγές είναι προσωρινές.')+'</small>':'')+
  (syncBase&&!account.owner&&!demo?'':'<div class="removeLine">'+btn('delete',I('trash-2',17)+T('Delete property','Διαγραφή ακινήτου'),'link danger')+'</div>'),
  btn('edit',I('pencil',17)+T('Edit','Αλλαγή'),'btn outline')+btn('focus',I('map-pin',18)+(lookupFor(p)?T('View boundary','Δείτε τα όρια'):T('Show on map','Στον χάρτη')),'btn primary'),'propertyDetail');
@@ -46,7 +46,7 @@ function marketFields(p){
   field(T('Floor','Όροφος'),sel('unitFloor',[['',T('Unknown','Άγνωστος')],['-1',T('Basement','Υπόγειο')],['0',T('Ground floor','Ισόγειο')],...Array.from({length:30},(_,i)=>[''+(i+1),''+(i+1)])],String(m.floor??'')),'floorSelect')+
   '<small class="full">'+T('For price comparisons on this device only.','Για σύγκριση τιμών μόνο σε αυτή τη συσκευή.')+'</small></div></details>'
 }
-function pform(p={},isEdit=false){
+function pform(p={},isEdit=false,purchase=null){
  edit=isEdit?p.id:null;working=isEdit?db:portfolio;offer=null;
  selectedTown=p.place&&p.approx&&coords(p.lat,p.lng)?p:null;
  const countryList=Object.keys(countries).filter(k=>/^[A-Z]{2}$/.test(k)).map(k=>[k,country(k)]).sort((a,b)=>a[1].localeCompare(b[1],lang));
@@ -71,6 +71,11 @@ function pform(p={},isEdit=false){
  propertyDraft=null;
  modal(review?T('Check E9','Έλεγχος εγγράφου'):isEdit?T('Edit property','Αλλαγή ακινήτου'):T('Add property','Προσθήκη ακινήτου'),content,'<span></span>','guided');
  changeStep(false,false);rememberChanges();
+ if(purchase){
+  $('modal').dataset.purchase=purchase.id;
+  $('modalTitle').textContent='Καταχώριση αγοράς';
+  $('ownerStep').insertAdjacentHTML('beforeend',nmCheck('acquired','Επιβεβαιώνω την απόκτηση και τα δικαιώματα βάσει του τίτλου. Δεν γίνεται υποβολή Ε9.'));
+ }else delete $('modal').dataset.purchase;
  if(review&&!working.people.some(m=>m.id===review.owner.id))working={...working,people:[...working.people,review.owner]};
  (p.rights||[review?{person:review.owner.id,right:p.right,share:p.share}:{right:'unknown',share:null}]).forEach(addRight);
  function suggest(){
@@ -183,6 +188,11 @@ function saveProperty(target=''){
   if(propertyCode(old)&&propertyCode(old)===propertyCode(p)&&p.autoParcel)old.autoParcel=true;
   if(!old.market&&p.market&&p.type===old.type)old.market=p.market;
  }else if(edit)next.records[next.records.findIndex(x=>x.id===edit)]=p;else next.records.push(p);
+ if($('modal').dataset.purchase){
+  if(!$('nm-acquired')?.checked)return warn('Επιβεβαιώστε την απόκτηση ή κλείστε χωρίς αποθήκευση.');
+  try{nmMarket.attach(next,$('modal').dataset.purchase,target&&target!=='new'?target:p.id)}
+  catch(e){return warn(e.message)}
+ }
  if(review&&!next.records.some(x=>x.rights.some(r=>r.person===review.owner.id))&&!portfolio.people.some(m=>m.id===review.owner.id))next.people=next.people.filter(m=>m.id!==review.owner.id);
  if(!saveChanges(next,!edit,T('Property saved','Το ακίνητο αποθηκεύτηκε'),!!review))return;
  if(review){

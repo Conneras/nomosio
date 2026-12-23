@@ -5,7 +5,7 @@ const read=f=>fs.readFileSync(f,'utf8');
 let n=0;
 function check(v,label){assert.ok(v,label);n++}
 const html=read('public/akinita/index.html');
-for(const [_,f] of html.matchAll(/(?:src|href)="([^"?]+)\??[^"]*"/g))if(!f.startsWith('https:'))check(fs.existsSync('public/akinita/'+f),f);
+for(const [_,f] of html.matchAll(/(?:src|href)="([^"?]+)\??[^"]*"/g))if(!f.startsWith('https:'))check(fs.existsSync((f.startsWith('/')?'public':'public/akinita/')+f),f);
 const elements=new Map(),noop=()=>{};
 function element(id){
  if(!elements.has(id))elements.set(id,{id,innerHTML:'',parentElement:{addEventListener:noop},isConnected:true,addEventListener:noop,scrollIntoView:noop,dataset:{},classList:{add:noop,toggle:noop,remove:noop},setAttribute:noop,showModal:noop,close:noop,focus:noop,querySelectorAll:()=>[],querySelector:()=>element('button')});

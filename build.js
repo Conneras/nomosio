@@ -346,7 +346,7 @@ const propertyMoves=MOVES.filter(m=>ids.includes(m.id)).map(({id,kind,checkedOn,
  ({id,kind,checkedOn,until,todo,short,sources:sources.map(({title,url})=>({title,url}))}));
 if(propertyMoves.length!==ids.length)throw Error('Missing property guides');
 const propertyBundle="'use strict';\nconst nmCore="+browserModule('property')+
- ';\nconst nmChoices='+browserModule('choices')+';\nconst nmMoves='+JSON.stringify(propertyMoves)+';';
+ ';\nconst nmBuy='+browserModule('purchases')+';\nconst nmChoices='+browserModule('choices')+';\nconst nmMoves='+JSON.stringify(propertyMoves)+';';
 new (require('node:vm').Script)(propertyBundle);
 fs.cpSync(at('oikos'),assetDir,{recursive:true});
 fs.writeFileSync(path.join(assetDir,'nomosio-data.js'),propertyBundle);

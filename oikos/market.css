@@ -78,8 +78,8 @@
 @media(max-width:780px){.mkPage{padding-top:16px}}
 .mkPage .mkBadge{font-variant-numeric:tabular-nums;margin-left:6px}
 @media(max-width:780px){
- #header nav{display:grid;grid-template-columns:18fr 17fr 24fr 25fr 16fr}
- #header nav button{min-width:0;font-size:min(.875rem,3.38vw);line-height:1.28}
+ #header nav{display:grid;grid-template-columns:17fr 16fr 23fr 23fr 21fr}
+ #header nav button{min-width:0;font-size:min(.875rem,3.18vw);line-height:1.28}
  .mkPage .mkViews{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
  .mkPage .mkViews:has(button:nth-child(4)){grid-template-columns:1fr 1fr}
  .mkPage .mkViews button{padding:7px 3px;font-size:min(.98rem,3.92vw)}
@@ -89,3 +89,13 @@
  .mkFilters select,.mkFilters input{padding:8px!important;font-size:1rem!important}
 }
 #ys-data{display:grid;gap:12px;min-width:0} #ys-result .mkBox{margin:8px 0}
+.opHead{display:grid;grid-template-columns:minmax(14rem,2fr) 3fr;gap:12px 24px;padding:18px;border:1px solid #cde0f6;border-radius:16px;background:#f3f8ff;align-items:center}
+.opHead .field{margin:0;min-width:0}.opHead select{max-width:100%;font-size:1rem}
+.opHead p,.opReview p{margin:5px 0;color:#354b65;line-height:1.55}
+.opReview{border:1px solid #cfdeee;border-radius:12px;padding:0 12px 10px;background:#f7fbff;min-width:0;overflow-wrap:anywhere}
+.opReview:not([open]){padding-bottom:0}
+.opReview summary{cursor:pointer;color:#154e8d;font-weight:650;line-height:1.45;padding:12px 0}
+.opReview .nmLinks,.opHead .nmLinks{display:flex;flex-wrap:wrap;gap:6px 16px}
+.opReview a,.opHead a{display:inline-flex;align-items:center;min-height:42px}
+.mkCard .opTag{color:#164d8b;font-weight:650}
+@media(max-width:680px){.opHead{grid-template-columns:1fr;padding:12px 14px;gap:10px}.opHead p{font-size:.94rem}.opHead a{min-height:36px}.opHead #op-intro{min-width:0}}

@@ -32,3 +32,19 @@ else:
     bundled = (root/'oikos/acre.js').read_text().split(' const correction=')[1].split(';')[0]
     assert json.loads(bundled)==fit
     print(len(rows), '2025 sales used to reproduce the frozen model. No 2026 prices used.')
+
+# Reproduce the optional second comparison with independent official zone input.
+sample=np.array(json.loads(subprocess.check_output(['node',str(root/'tools/check-valuation.js'),'--zone-fit'])))
+assert sample.shape==(10459,18) and sample[:,0].max()==202512 and sample[:,0].min()==202501
+v=sample[:,2:]
+residual=np.clip(sample[:,1]-v[:,3],-.8,.8)
+z=HGB(loss='absolute_error',max_iter=45,max_leaf_nodes=7,min_samples_leaf=65,
+      early_stopping=False,random_state=17,learning_rate=.07).fit(v,residual)
+# Historical drift allowance .05 and fixed conservative log margin .028.
+zfit=dict(bias=float(z._baseline_prediction.item())-.078,trees=[encode(t[0]) for t in z._predictors])
+if '--print' in sys.argv:
+    print(' const zoneModel='+json.dumps(zfit,allow_nan=False,separators=(',',':'))+';')
+else:
+    bundled=(root/'oikos/acre.js').read_text().split(' const zoneModel=')[1].split(';')[0]
+    assert json.loads(bundled)==zfit
+    print(len(v),'zone records reproduced using only 2024–2025 history.')

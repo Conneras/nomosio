@@ -35,6 +35,9 @@ module.exports=({moves,tools,payments,laws,soon,builtDay,updated,esc,lawNum,art,
     </div></details>`;
   const entry=(href,kind,title,terms='',row={})=>`<li${end(row)} data-words="${esc(terms)}"><a href="${href}"><span>${esc(kind)}</span><b>${esc(title)}</b></a></li>`;
   const index=[
+    entry('/akinita/','Oikos','Τα ακίνητά μου · Ε9 και χάρτης','Ε9 E9 εισαγωγή ανέβασμα PDF ακίνητο ΚΑΕΚ κτηματολόγιο περιουσία ιδιοκτησία οικονομικά'),
+    entry('/akinita/#family','Oikos','Οικογένεια · Κοινός χάρτης και κινητά','οικογενειακή περιουσία ακίνητα πρόσκληση προσκλήσεις κοινοποίηση μέλη γονείς'),
+    entry('/akinita/#agora','Acre','Ευκαιρίες · Αγγελίες ακινήτων','ανακαίνιση πρώτη κατοικία χρήσεις γης αγορά ακινήτου ακίνητα ζωντανή αναζήτηση αγγελιών σύγκριση τιμών εκτίμηση αποτίμηση κόστος περιοχές'),
     entry('/kiniseis','Δικαιώματα','Έξυπνες Κινήσεις','έξυπνη κίνηση δικαιώματα τρία βήματα'),
     entry('/parathyraki/','Εργαλεία','Παραθυράκι','Υπολογισμός σύγκριση σεναρίων'),
     ...payments.map(d=>entry('/prothesmia/#d-'+d.id,'Πληρωμή · '+shortDate(d.until),d.short,[d.gain,...d.who,...(d.needs||[])].join(' '),d)),
@@ -73,11 +76,12 @@ module.exports=({moves,tools,payments,laws,soon,builtDay,updated,esc,lawNum,art,
   </aside>`;
   return `<div class="wrap front"><div class="mast">
     <h1>Νέα και νόμοι με <mark class="hl">απλά λόγια</mark></h1>
-    <div id="front-search" hidden role="search"><label>${icon}<span class="sr">Αναζήτηση σε νέα, νόμους και οδηγούς</span>
+    <div id="front-search" hidden role="search"><label>${icon}<span class="sr">Αναζήτηση σε νέα, νόμους, οδηγούς και εργαλεία</span>
       <input id="lookup" type="search" autocomplete="off" placeholder="Ψάξε θέμα ή νόμο" aria-controls="matches"></label></div>
     </div>
     <div class="paths shortcuts">
-      <a class="oikos-link" href="/akinita/"><b>Τα ακίνητά μου →</b>Ε9, χάρτης, οικογενειακή περιουσία και σύγκριση αγορών</a>
+      <a class="oikos-link" href="/akinita/"><b>Τα ακίνητά μου →</b>Ε9, χάρτης και οικογενειακή περιουσία</a>
+      <a href="/akinita/#agora"><b>Ευκαιρίες →</b>Δες ποιες ρυθμίσεις αφορούν κάθε αγγελία</a>
       <a href="/parathyraki/"><b>Παραθυράκι →</b>Σύγκρινε δύο επιλογές σε ευρώ</a>
       <a href="/kiniseis/"><b>Έξυπνες Κινήσεις →</b>Δες τι δικαιούσαι σε 3 βήματα</a>
     </div>

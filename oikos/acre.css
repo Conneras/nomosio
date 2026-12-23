@@ -29,3 +29,6 @@
 .acreProof{margin:10px 0}
 .acreProof p{margin:10px 0 0;padding:8px 0 0;border-top:1px solid var(--line)}
 .acreProof summary,.acreFilters summary{cursor:pointer;min-height:44px;line-height:1.55;padding-block:10px}
+.acreZone{display:block;font-weight:650;margin:14px 0 6px}
+.acreZone select{display:block;width:100%;margin-top:5px;border:1px solid #bec9d3;border-radius:10px;background:white;font-size:1rem;height:48px;padding:8px 10px}
+.acreZone+small a{color:var(--active);text-decoration:underline}

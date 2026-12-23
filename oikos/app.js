@@ -83,7 +83,7 @@ function commit(next,personal=false,manner='edit'){
  demo=false;db=portfolio=next;queueFamily();return true
 }
 function header(){
- const pages=[['properties','house',T('Properties','Ακίνητα')],['map','map',T('Map','Χάρτης')],['family','users-round',T('Family','Οικογένεια')],['wealth','chart-no-axes-column',T('Finances','Οικονομικά')],['market','search',T('Market','Αγορά')]];
+ const pages=[['properties','house',T('Properties','Ακίνητα')],['map','map',T('Map','Χάρτης')],['family','users-round',T('Family','Οικογένεια')],['wealth','chart-no-axes-column',T('Finances','Οικονομικά')],['market','search',T('Opportunities','Ευκαιρίες')]];
  const sizeText=bigText?T('Standard text','Κανονικά γράμματα'):T('Larger text','Μεγαλύτερα γράμματα');
  const size=btn('type-size',bigText?'Α−':'Α+','sizeBtn','title="'+sizeText+'" aria-label="'+sizeText+'"');
  const add=btn('choose-add',I('plus',20)+T('Add','Προσθήκη'),'btn primary add');

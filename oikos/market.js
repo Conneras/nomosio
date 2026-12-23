@@ -18,7 +18,7 @@ const nmMarket=(()=>{
  const priceLine=(x,c)=>line('Ζητούμενη τιμή',money(x.ask))+(x.price!==null?line('Δική σας υπόθεση',money(x.price)):'')+
   line('Έξοδα αγοράς',money(c.fees))+(c.reserve?line('Αποθεματικό γης',money(c.reserve)):'')+
   line('Εργασίες',x.high===null?'Εκκρεμεί':money(x.low)+' – '+money(x.high));
- const invite=()=>btn('nav-market',I('search',20)+'<span><b>Εξετάζω αγορά</b><small>'+(buys().length?buys().length===1?'1 αποθηκευμένη αγγελία':buys().length+' αποθηκευμένες αγγελίες':'Αγγελίες και τιμές μεταβίβασης')+'</small></span>'+I('chevron-right',18),'mkInvite');
+ const invite=()=>btn('nav-market',I('search',20)+'<span><b>Ευκαιρίες</b><small>'+(buys().length?buys().length===1?'1 αποθηκευμένη αγγελία':buys().length+' αποθηκευμένες αγγελίες':'Αγγελίες και τιμές μεταβίβασης')+'</small></span>'+I('chevron-right',18),'mkInvite');
  const acquired=p=>p.purchase?disclosure('Στοιχεία αρχικής αγγελίας',heading(p.purchase)+priceLine(p.purchase,nmBuy.cost(p.purchase))+
    '<small>Ιστορικό σενάριο, χωρίς επίδραση στην αξία και στα έσοδα του ακινήτου.</small>'):'';
  const summary=x=>esc(x.place)+' · '+fmt(x.area)+' τ.μ. · '+esc(typeName(x.type));
@@ -32,15 +32,19 @@ const nmMarket=(()=>{
  }
  const assess=x=>nmBuy.assess(x,all(),reg,nmEvidence,nmDate());
  function view(){
-  if(demo){$('page').innerHTML='<div class="pagewrap"><h1>Αγορά</h1><p>Το παράδειγμα είναι χωριστό από τις δικές σας αγγελίες.</p>'+btn('mine','Στα δικά μου ακίνητα','btn primary')+'</div>';return}
-  const actions=primary('new',I('plus',18)+'Νέα αγγελία')+button('live','Ζωντανή αναζήτηση')+button('import',I('file-up',18)+'Αρχείο Acre');
+  if(demo){$('page').innerHTML='<div class="pagewrap"><h1>Ευκαιρίες</h1><p>Το παράδειγμα είναι χωριστό από τις δικές σας αγγελίες.</p>'+btn('mine','Στα δικά μου ακίνητα','btn primary')+'</div>';return}
+  const actions=primary('live','Ζωντανή αναζήτηση')+button('new',I('plus',18)+'Νέα αγγελία')+button('import',I('file-up',18)+'Αρχείο Acre');
   const pages=[['saved','Αγγελίες',buys().length],['targets','Περιοχές'],['plan','Πλάνο',buys().filter(x=>x.status==='plan').length]];
   if(catalog.length)pages.splice(1,0,['catalog','Εισαγωγή',catalog.length]);
   if(!pages.some(([k])=>k===mode))mode='saved';
-  $('page').innerHTML='<div class="pagewrap mkPage"><div class="mkTop"><div><h1>Αγορά ακινήτου</h1><p>Συγκρίνετε το συνολικό κόστος πριν αποφασίσετε.</p></div>'+
-  btn('data',I('shield-check',18)+'Αντίγραφο','link')+'</div><div class="mkActions">'+actions+'</div>'+
+  $('page').innerHTML='<div class="pagewrap mkPage"><div class="mkTop"><div><h1>Ευκαιρίες</h1><p>Διαλέξτε στόχο και δείτε τι χρειάζεται έλεγχο σε κάθε αγγελία.</p></div>'+
+  btn('data',I('shield-check',18)+'Αντίγραφο','link')+'</div><section class="opHead">'+nmOp.picker('op-goal')+'<div id="op-intro">'+nmOp.lead()+'</div></section><div class="mkActions">'+actions+'</div>'+
   '<div class="nmTabs mkViews">'+pages.map(([k,t,n])=>btn('buy-mode',t+(n?'<span class="mkBadge">'+fmt(n)+'</span>':''),'','data-k="'+k+'" aria-pressed="'+(mode===k)+'"')).join('')+'</div>'+
   '<section id="mkDesk"></section><div id="mkRegistry" role="status"></div><p class="mkFine">Οι υποψήφιες αγορές μένουν σε αυτή τη συσκευή. Δεν προστίθενται στα ιδιόκτητα χωρίς επιβεβαίωση. Δεν στέλνουμε προσφορές ή αιτήματα.</p></div>';
+  $('op-goal').onchange=()=>{
+   nmOp.set(val('op-goal'));$('op-intro').innerHTML=nmOp.lead();
+   if($('mk-sort')){$('mk-sort').value='purpose';$('mk-sort').oninput()}
+  };
   const marker=$('mkRegistry');
   const ready=()=>{marker.innerHTML='<small>Δηλωμένες μεταβιβάσεις έως '+esc(reg.maxDate.split('-').reverse().join('/'))+' · '+fmt(reg.count)+' εγγραφές</small>'+acreMarket.source()};
   if(reg){ready();desk();return}
@@ -61,7 +65,7 @@ const nmMarket=(()=>{
   $('mkDesk').innerHTML=(imported?'<div class="mkNotice">Προσωρινή λίστα · '+fmt(skipped)+' παραλείψεις (διπλά, ελλιπή ή εκτός πεδίου). Αποθηκεύστε μόνο όσα επιλέξετε. '+(selected.length?button('batch','Μεταφορά επιλογών ('+selected.length+')'):'')+button('forget','Καθαρισμός',null,'link')+'</div>':'')+
     '<div class="mkFilters">'+field('Αναζήτηση',inp('mk-query',search,'Περιοχή'))+number('budget','Κόστος έως (€)',budget)+
     field('Ακίνητο',sel('mk-kind',[['','Όλα'],...['apt','house','plot','shop'].map(k=>[k,typeName(k)])],kind))+
-    field('Ταξινόμηση',sel('mk-sort',[['recent','Πρόσφατα'],['screen','Πρώτα για έλεγχο'],['price','Κόστος'],['net','Ροή μετά τις δόσεις']],sort))+'</div>'+
+    field('Ταξινόμηση',sel('mk-sort',[['recent','Πρόσφατα'],['purpose','Σχετικά με τον στόχο'],['screen','Πρώτα για έλεγχο'],['price','Κόστος'],['net','Ροή μετά τις δόσεις']],sort))+'</div>'+
     check('only','Μόνο με αντιστοίχιση περιοχής',only)+'<div id="mkWhy"></div><div id="mkCount" role="status"></div><div class="mkCards" id="mkRows"></div><div id="mkMore"></div>';
   const indexed=pool.map(x=>({x,key:searchKey(x),c:nmBuy.cost(x)}));
   const update=()=>{
@@ -76,7 +80,11 @@ const nmMarket=(()=>{
    }
    const screened=priority?filtered.filter(v=>v.score):[];
    $('mkWhy').innerHTML=priority?box('<b>'+fmt(screened.length)+' με επαρκή στοιχεία · '+fmt(screened.filter(v=>v.score.ratio<=1).length)+' εντός ορίου</b><p>Πρώτα τα διαμερίσματα με το μικρότερο κόστος σε σχέση με το ιστορικό όριο. Απαιτούνται έτος, όροφος, πρόσφατη τιμή, πηγή και στενό δείγμα χωρίς καταγεγραμμένες ενδείξεις κινδύνου. Τα υπόλοιπα ακολουθούν χωρίς βαθμό.</p><small>Οι ενδείξεις αφορούν τη σειρά ανάγνωσης. Ελέγξτε την περιγραφή, τη διαθεσιμότητα, τα δικαιώματα, την κατάσταση και τις διπλές καταχωρίσεις.</small>'):'';
-   filtered.sort((a,b)=>priority?(a.score?.ratio??Infinity)-(b.score?.ratio??Infinity):sort==='price'?(a.c.high??Infinity)-(b.c.high??Infinity):sort==='net'?(b.c.down??-Infinity)-(a.c.down??-Infinity):b.x.date.localeCompare(a.x.date));
+   if(sort==='purpose'){
+    for(const v of filtered)v.rule=nmOp.review(v.x,nmOp.current(),today);
+    $('mkWhy').innerHTML='<small>Πρώτα όσα αξίζει να ελέγξετε για τον στόχο σας. Η σειρά δεν επιβεβαιώνει δικαίωμα ή απόδοση.</small>'
+   }
+   filtered.sort((a,b)=>sort==='purpose'?nmOp.order(a.rule,b.rule)||a.x.ask-b.x.ask:priority?(a.score?.ratio??Infinity)-(b.score?.ratio??Infinity):sort==='price'?(a.c.high??Infinity)-(b.c.high??Infinity):sort==='net'?(b.c.down??-Infinity)-(a.c.down??-Infinity):b.x.date.localeCompare(a.x.date));
    $('mkCount').textContent=Number.isNaN(max)?'Ελέγξτε το όριο κόστους.':filtered.length===1?'1 αποτέλεσμα':fmt(filtered.length)+' αποτελέσματα';
    const existing=new Map(all().filter(x=>x.url).map(x=>[x.url,x]));
    $('mkRows').innerHTML=filtered.slice(0,limit).map(({x,c,score})=>{
@@ -84,7 +92,7 @@ const nmMarket=(()=>{
     const warning=same?same.ask!==x.ask?'Διαφορετική τιμή · ελέγξτε την πηγή':'Ήδη στο αρχείο':
      nmBuy.age(x.date,nmDate())>=21?'Χρειάζεται νέα τιμή':x.flags.length?'Ένδειξη κινδύνου':!x.district?'Επιλέξτε περιοχή':!x.checked?'Έλεγχος αγγελίας':x.status==='plan'?'Στο πλάνο':'Αποθηκευμένη';
     return button(imported?'pick':'show','<span class="mkTag">'+esc(warning)+'</span><b>'+esc(x.title)+'</b><small>'+summary(x)+'</small><strong>'+money(c.high??x.ask)+'</strong><small>'+(c.high===null?'Ζητούμενο · λείπουν κόστη':'Με έξοδα και εργασίες · ζητά '+money(x.ask))+'</small>'+
-      (priority&&score?'<small>'+score.n+' μεταβιβάσεις · όριο κόστους '+money(Math.floor(score.limit))+'</small>':'')+
+      nmOp.tag(x)+(priority&&score?'<small>'+score.n+' μεταβιβάσεις · όριο κόστους '+money(Math.floor(score.limit))+'</small>':'')+
       (c.down!==null?'<small>Δυσμενής ροή '+money(c.down)+' / έτος</small>':'')+'<small>'+x.date.split('-').reverse().join('/')+'</small>',x,'mkCard')
    }).join('');
    $('mkMore').innerHTML=filtered.length>limit?button('more','Περισσότερα'):'';
@@ -206,13 +214,16 @@ const nmMarket=(()=>{
   const market=section==='market'&&g?acreMarket.outcome(x,{id:g.j},x.built,x.floor)+
    (matched&&matched.price!=null?box(line('Όριο αναζήτησης',money(matched.price))+'<small>'+fmt(matched.rows.length)+' μεταβιβάσεις στο ειδικό δείγμα. '+method(x)+'</small>'):'')+acreMarket.source():'<p>Επιλέξτε περιοχή μητρώου στην «Αλλαγή» για σύγκριση με μεταβιβάσεις.</p>';
   const tabs=[['cost','Κόστος'],['market','Τιμές'],['moves','Κινήσεις'],['choices','Παραθυράκι']];
-  const body=section==='market'?market:section==='moves'?cards.map(nmCard).join(''):section==='choices'?
-   (cards.some(s=>s.compare)?calculator():'')+box(financial(x,c))+(nmHome(x)?nmLink('/parathyraki/#kleisto-spiti','Σύγκριση χρήσεων κατοικίας'):''):
+  const path=nmOp.detail(x,nmOp.current(),true);
+  const body=section==='market'?market:section==='moves'?path+cards.map(nmCard).join(''):section==='choices'?path+nmOp.scenario(x)+
+   (cards.some(s=>s.compare)?calculator():'')+box(financial(x,c)):
    '<div class="mkTotal"><small>Με έξοδα και ανώτερο κόστος εργασιών</small><strong>'+money(c.high)+'</strong>'+
-   (x.previous!=null?'<small>Προηγούμενη ζητούμενη τιμή '+money(x.previous)+'</small>':'')+'</div>'+status+financial(x,c)+
+   (x.previous!=null?'<small>Προηγούμενη ζητούμενη τιμή '+money(x.previous)+'</small>':'')+'</div>'+path+status+financial(x,c)+
    (x.notes?box(esc(x.notes)):'')+'<div class="mkActions">'+button('own','Το απέκτησα',x)+button('remove','Διαγραφή',x,'link danger')+'</div>';
   modal('Υποψήφια αγορά',heading(x)+'<div class="nmTabs">'+tabs.map(([k,t])=>btn('buy-tab',t,'',id(x)+' data-k="'+k+'" aria-pressed="'+(k===section)+'"')).join('')+'</div>'+body+error,
     button('edit','Αλλαγή',x)+primary('toggle',x.status==='plan'?'Εκτός πλάνου':'Στο πλάνο',x),'nmDialog mkDialog');
+  if(section==='choices')nmOp.bind(x);
+  if(section==='market'&&g&&x.type==='apt')acreMarket.bindZone(x,{id:g.j},x.built,x.floor);
   if($('mkTax')){
    const out=$('mkTaxResult'),tool=nmChoices.tools.find(t=>t.id==='proti-katoikia');
    out.parentElement.oninput=()=>{out.textContent=''};
@@ -371,6 +382,6 @@ const nmMarket=(()=>{
   }
  }
  const detailsOwned=x=>details(db.records.find(p=>p.purchase===x));
- function clear(){selected=[];catalog=[];mode='saved';sort='recent';skipped=0;limit=24;search=budget=kind='';only=false}
+ function clear(){nmOp.set('first');selected=[];catalog=[];mode='saved';sort='recent';skipped=0;limit=24;search=budget=kind='';only=false}
  return {invite,acquired,view,action,attach,moves,clear,searchKey}
 })();

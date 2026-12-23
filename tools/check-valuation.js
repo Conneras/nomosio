@@ -30,20 +30,29 @@ function train(through){
  }
  return {through,count:rows.length,models}
 }
-const fitting=process.argv.includes('--calibration');
+const zones=vm.compileFunction(fs.readFileSync(path.join(__dirname,'../oikos/zones.js'),'utf8')+';return nmZones',[])();
+assert.equal(zones.revision,data.upstream.revision);
+const zoneFit=process.argv.includes('--zone-fit');
+const fitting=zoneFit||process.argv.includes('--calibration');
 const prior=train(fitting?202412:202512),period=prior.through+100;
 if(!fitting)assert.deepEqual(prior,data.adjustment);
 const examples=[],runs=[];
 let total=0;
 for(const [district,[flats]] of data.groups.entries()){
  const pool=flats.filter(row=>row[4]<=prior.through);
- for(const [a,b,f,amount,d] of flats){
+ const rates=zones.zones[district].filter((z,i)=>flats[i][4]<=prior.through);
+ assert.equal(rates.length,pool.length);
+ for(const [i,[a,b,f,amount,d]] of flats.entries()){
+  const rate=zones.zones[district][i];
   if(d<=prior.through||d>period)continue;
   total++;
   if(fitting){
    if(!api.compare(pool,a).mid)continue;
    const x=api.localCentre(pool,a,b,f,prior);
-   if(x)examples.push([district,a,b,f,x.log,amount/a,d]);
+   if(x&&zoneFit){
+    const p=api.predictors(pool,rates,a,b,f,x,2024,rate);
+    examples.push([d,Math.log(amount/a),...p.x])
+   }else if(x)examples.push([district,a,b,f,x.log,amount/a,d]);
    continue
   }
   const prev=api.previous(pool,a,b,f,prior);
@@ -54,7 +63,12 @@ for(const [district,[flats]] of data.groups.entries()){
   if(!prev.mid)continue;
   assert.ok(next.mid>0&&next.q1<=next.mid&&next.mid<=next.q3);
   assert.ok(next.to<=prior.through&&next.n>=5&&next.months>=3);
-  runs.push({district,prev,next,a,amount,d})
+  const zone=api.zoned(pool,rates,a,b,f,rate,prior,next);
+  if(zone.zone){
+   assert.equal(zone.zone,rate);assert.ok(zone.matches>=5);
+   assert.ok(zone.q1<=next.q1&&zone.q3>=next.q3&&zone.q1<=zone.mid&&zone.mid<=zone.q3);
+  }else assert.equal(zone,next);
+  runs.push({district,prev,next,zone,a,amount,d})
  }
 }
 if(fitting){fs.writeFileSync(1,JSON.stringify(examples));return}
@@ -76,9 +90,24 @@ assert.equal(previous.over30,1995);assert.equal(current.over30,2119);
 assert.equal(previous.mae,58949);assert.equal(current.mae,59265);
 assert.ok(current.within20>previous.within20);
 assert.ok(current.inRange>=previous.inRange);
+const active=runs.filter(r=>r.zone.zone),scenario=summary(runs,'zone');
+console.log('With zone when supported',scenario,active.length);
+assert.equal(active.length,7727);
+assert.equal(scenario.n,8146);
+assert.equal(scenario.mdape,26.241);
+assert.equal(scenario.over30,1985);
+assert.equal(scenario.under30,1565);
+assert.equal(scenario.within20,3157);
+assert.equal(scenario.mae,56994);
+assert.ok(scenario.over30+scenario.under30<current.over30+current.under30);
+assert.ok(scenario.inRange>=current.inRange);
 const rows=data.groups[20][0].filter(r=>r[4]<202601);
 const example=api.adjusted(rows,75,1980,2,prior);
 assert.ok(example.local&&example.mid>0);
+for(const rate of [null,NaN,'1234',0,-1,Infinity,1300.5,99999])
+ assert.equal(api.zoned(rows,rows.map(()=>1200),75,1980,2,rate,prior,example),example);
+for(const rates of [null,[],rows.map((r,i)=>i<4?1200:null),rows.map(r=>r[4]===rows[0][4]?1200:1400)])
+ assert.equal(api.zoned(rows,rates,75,1980,2,1200,prior,example),example);
 for(const [a,b,f] of [[75,null,null],[75,1980,null],[75,null,2],[75,1750,0],[75,1980,30]]){
  const fallback=api.adjusted(rows,a,b,f,prior);
  assert.equal(!!fallback.local,false);

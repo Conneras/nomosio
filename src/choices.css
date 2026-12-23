@@ -79,8 +79,8 @@
  .desk{padding:0}
 }
 
-.shortcuts .oikos-link{grid-column:1/-1;border-bottom:1px solid var(--edge)}
+@media(min-width:681px){.shortcuts a:nth-child(-n+2){border-bottom:1px solid var(--edge)}}
 .oikos-return{padding-top:16px;font-size:.96rem;color:var(--muted)}
 .oikos-return a{font-weight:650;color:var(--blue);margin-right:.5rem}
-@media(max-width:720px){.shortcuts .oikos-link{border-bottom:0}.oikos-return a{display:inline-block}}
+@media(max-width:720px){.oikos-return a{display:inline-block}}
 @media print{.oikos-return{display:none}}

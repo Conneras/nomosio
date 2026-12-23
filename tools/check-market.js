@@ -34,6 +34,52 @@ run(`
  const five={share:.5,value:200000,exit:2,growth:0,net:6000,sell:true,rent:7200,prep:900,cost:12000,delay:12,after:220000,income:9000};
  const opts=nmStrategy.options(five);
 `);
+// The goal changes research priority only. A listing is never proof of eligibility.
+run('const sampleCost=JSON.stringify(nmBuy.cost(lead)); const initialLead=JSON.stringify(lead)');
+for(const k of ['first','renew','lease','short','plans','works','policy']){
+ context.k=k;
+ verify([
+ 'nmOp.review(lead,k).status==="check"',
+ 'nmOp.review(lead,k).url.startsWith("https://")',
+ 'nmOp.review(lead,k,"2027-03-10").status==="expired"',
+ '!nmOp.review(lead,k,"2027-03-10").compare',
+ 'nmOp.review(lead,k,"2026-01-01").status==="expired"',
+ 'nmOp.detail(lead,k).includes("noopener noreferrer")',
+ '!nmOp.detail(lead,k).includes(lead.url)',
+ 'nmOp.lead(k).includes("https://")',
+ `nmOp.picker("fixture",k).includes('value="'+k+'" selected')`
+ ]);
+}
+verify([
+ 'nmOp.review(lead,"first").compare==="/parathyraki/#proti-katoikia"',
+ 'nmOp.review(lead,"lease").compare==="/parathyraki/#kleisto-spiti"',
+ 'nmOp.review({...lead,type:"plot"},"first").status==="manual"',
+ 'nmOp.review({...lead,type:"shop"},"renew").status==="skip"',
+ 'nmOp.review({...lead,area:100},"renew").status==="check"',
+ 'nmOp.review({...lead,area:100.01},"renew").status==="skip"',
+ 'nmOp.review({...lead,share:49.9},"renew").status==="skip"',
+ 'nmOp.review({...lead,share:50},"renew").status==="check"',
+ 'nmOp.review({...lead,right:"bare"},"renew").status==="skip"',
+ 'nmOp.review({...lead,right:"bare"},"short").status==="manual"',
+ 'nmOp.review({...lead,right:"unknown"},"first").status==="manual"',
+ '!nmOp.detail({...lead,right:"unknown"},"first").includes("/parathyraki/")',
+ '!nmOp.detail({...lead,area:105},"renew").includes("8.100")',
+ 'nmOp.order(nmOp.review(lead,"renew"),nmOp.review({...lead,area:125},"renew"))<0',
+ 'initialLead===JSON.stringify(lead)&&sampleCost===JSON.stringify(nmBuy.cost(lead))',
+ 'nmOp.aid(lead,1000,true).grant===60000',
+ 'nmOp.aid(lead,13500,true).cash===540000',
+ 'nmOp.aid(lead,15000,true).grant===810000',
+ 'nmOp.aid(lead,15000,true).cash===690000',
+ 'nmOp.aid(lead,15000,false)===null',
+ 'nmOp.aid(lead,15000,true,"2027-03-01")===null',
+ 'nmOp.aid({...lead,area:101},15000,true)===null',
+ 'nmOp.aid({...lead,share:null},15000,true)===null',
+ 'nmOp.aid({...lead,right:"unknown"},15000,true)===null',
+ 'nmOp.aid(lead,NaN,true)===null&&nmOp.aid(lead,-1,true)===null',
+ 'nmOp.costLine(lead,registry).includes("εργασίες")',
+ 'nmOp.costLine({...lead,high:null,low:null},null).includes("Εκκρεμεί")',
+ 'nmOp.current()==="first"'
+]);
 verify([
  'nmBuy.validate(lead,now)===lead','c.fees===9600','c.low===130600.5','c.high===138600','c.stress===140400',
  'c.cash===88600','c.net===2160','c.down===807','c.income===7080','price===120000','nmBuy.cost(lead,price+1).high>c.high',
@@ -45,6 +91,9 @@ verify([
  'nmBuy.conflict(lead,[{...lead,id:"other",url:"",ask:115000}])','!nmBuy.conflict(lead,[lead,alt])',
  'listings.length>0','listings.every(s=>s.rows.length>=7&&s.price>0&&s.spread<=.55)',
  'nmBuy.targets(registry,nmEvidence,"2027-07-01",fit).length===0',
+ 'nmBuy.targets(registry,{...nmEvidence,revision:"other"},now,fit).length===0',
+ 'nmBuy.targets(registry,{...nmEvidence,bits:""},now,fit).length===0',
+ 'nmBuy.targets(registry,null,now,fit).length===0',
  'nmBuy.targets({...registry}, {...nmEvidence,revision:"other"},now,fit).length===0',
  'nmBuy.screen(fit,registry,nmEvidence,now).ratio<1',
  'nmBuy.screen({...fit,flags:["x"]},registry,nmEvidence,now)===null',

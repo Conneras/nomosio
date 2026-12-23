@@ -75,8 +75,12 @@ function maxPrice(x,limit){
 }
 const pools=new WeakMap();
 function index(reg,meta){
- if(pools.has(reg))return pools.get(reg);
- if(!meta||meta.through!==reg.maxDate||meta.count!==reg.count||reg.upstream?.revision!==meta.revision)return null;
+ if(!reg||!meta||meta.through!==reg.maxDate||meta.count!==reg.count||!meta.revision||
+    reg.upstream?.revision!==meta.revision||typeof meta.bits!=='string')return null;
+ // A warm cache must not bypass the revision check or reuse a different frontage sample.
+ const cached=pools.get(reg);
+ if(cached?.bits===meta.bits)return cached.map;
+ if(!/^[a-f0-9]*$/i.test(meta.bits))return null;
  let i=0;
  const map=new Map(reg.districts.map((district,j)=>{
   const rows=reg.groups[j];
@@ -84,7 +88,7 @@ function index(reg,meta){
   return [JSON.stringify(district),{j,district,rows,plots}]
  }));
  if(Math.ceil(i/4)!==meta.bits.length)return null;
- pools.set(reg,map);return map
+ pools.set(reg,{bits:meta.bits,map});return map
 }
 function sample(x,group,today){
  const apt=x.type==='apt',plot=x.type==='plot';

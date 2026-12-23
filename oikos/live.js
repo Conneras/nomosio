@@ -72,7 +72,7 @@ const nmLive=(()=>{
  function open(edit,reg){
   const list=Object.entries(places).map(([k,v])=>[k,v[0]]).sort((a,b)=>a[1].localeCompare(b[1],'el'));
   const choices=area=>[...places[area][1]].map(k=>[k,categories[k][0]]);
-  modal('Ζωντανή αναζήτηση',
+  modal('Ζωντανή αναζήτηση',nmOp.picker('lv-goal')+
    '<div class="nmPair">'+field('Περιοχή',sel('lv-area',list,'santorini'))+field('Ακίνητο',sel('lv-type',choices('santorini'),'A'))+'</div>'+
    field('Ζητούμενη τιμή έως (€)',inp('lv-max','','Χωρίς όριο','inputmode="decimal"'))+
    '<small>Μόνο όταν πατήσετε αναζήτηση στέλνονται η περιοχή και το είδος στη διαδικτυακή υπηρεσία. Το όριο τιμής μένει στη συσκευή σας.</small>'+
@@ -85,6 +85,11 @@ const nmLive=(()=>{
    btn('close','Κλείσιμο','btn outline')+btn('buy-new','Χειροκίνητη εισαγωγή','btn outline'),'nmDialog mkDialog lvDialog');
   const area=$('lv-area'),kind=$('lv-type'),max=$('lv-max'),search=$('lv-search'),message=$('lv-message'),output=$('lv-list');
   let rows=null,request=null;
+  $('lv-goal').onchange=()=>{
+   nmOp.set(val('lv-goal'));
+   if($('op-goal')){$('op-goal').value=nmOp.current();$('op-goal').onchange()}
+   if(!request)show()
+  };
   $('lv-parse').onclick=()=>{
    try{
     const x=draft($('lv-copy').value,area.value,kind.value);
@@ -99,9 +104,10 @@ const nmLive=(()=>{
    const cap=eurosInput(max.value);
    if(cap!==null&&!(cap>0)){message.textContent='Ελέγξτε το όριο τιμής.';return false}
    if(!rows)return true;
-   const picks=rows.out.filter(x=>cap===null||x.ask<=cap).sort((a,b)=>a.ask-b.ask);
+   const rules=new Map(rows.out.map(x=>[x,nmOp.review(x)]));
+   const picks=rows.out.filter(x=>cap===null||x.ask<=cap).sort((a,b)=>nmOp.order(rules.get(a),rules.get(b))||a.ask-b.ask);
    const time=new Date(rows.last).toLocaleString('el-GR',{timeZone:'Europe/Athens',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'});
-   message.textContent=picks.length+' από '+rows.out.length+' στην πρώτη σελίδα · Ανάγνωση '+time+' ώρα Ελλάδας'+(rows.cached?' · προσωρινό αντίγραφο':'');
+   message.textContent=picks.length+' από '+rows.out.length+' στην πρώτη σελίδα · Ανάγνωση '+time+' ώρα Ελλάδας'+(rows.cached?' · προσωρινό αντίγραφο':'')+' · Σειρά με βάση τον στόχο και μετά την τιμή.';
    if(!picks.length){output.textContent='Καμία εμφανιζόμενη τιμή εντός ορίου. Δοκιμάστε μεγαλύτερο όριο ή δείτε την πηγή.';return true}
    output.innerHTML=picks.map((x,i)=>{
     const existing=db.purchases?.find(t=>t.url===x.url);
@@ -109,7 +115,7 @@ const nmLive=(()=>{
     const prior=existing&&existing.ask!==x.ask?' · αποθηκευμένη '+euro(existing.ask):'';
     const action=owned?'<small>Ήδη στα αποκτημένα</small>':'<button type="button" class="btn outline" data-live="'+i+'">'+(existing?'Σύγκριση τιμής':'Έλεγχος στο Acre')+'</button>';
     return '<section class="mkBox"><b>'+esc(x.title)+'</b><strong>'+esc(euro(x.ask)+prior)+'</strong><small>'+
-     esc([fmt(x.area)+' τ.μ.',x.built&&'Έτος '+x.built,x.floor!=null&&'Όροφος '+x.floor].filter(Boolean).join(' · '))+'</small><div class="mkActions">'+
+     esc([fmt(x.area)+' τ.μ.',x.built&&'Έτος '+x.built,x.floor!=null&&'Όροφος '+x.floor].filter(Boolean).join(' · '))+'</small>'+nmOp.costLine(x,reg)+nmOp.detail(x)+'<div class="mkActions">'+
      nmLink(x.url,'Αγγελία '+x.url.split('/').at(-1))+action+'</div></section>'
    }).join('');
    output.onclick=e=>{

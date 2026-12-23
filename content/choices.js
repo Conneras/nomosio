@@ -312,3 +312,12 @@ const tools=[
 }
 ];
 module.exports={tools,run,parse,included,num,euro};
+
+// For any whole property, including land and non-Greek holdings.
+// Inputs are annual. Keep the existing Greek number parser and integer cents.
+function compareProperty(raw){
+ const [current,expenses,next,cost,work]=['current','expenses','next','cost','work'].map(k=>parse({type:'money'},raw[k]));
+ const now=current-expenses,proposed=next-cost,annual=proposed-now;
+ return {now,proposed,annual,first:annual-work,months:work===0?0:annual>0?Math.ceil(work*12/annual):null}
+}
+module.exports.compareProperty=compareProperty;

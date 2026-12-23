@@ -77,6 +77,7 @@ module.exports=({moves,tools,payments,laws,soon,builtDay,updated,esc,lawNum,art,
       <input id="lookup" type="search" autocomplete="off" placeholder="Ψάξε θέμα ή νόμο" aria-controls="matches"></label></div>
     </div>
     <div class="paths shortcuts">
+      <a class="oikos-link" href="/akinita/"><b>Τα ακίνητά μου →</b>Εισαγωγή Ε9, χάρτης και επιλογές για κάθε ακίνητο</a>
       <a href="/parathyraki/"><b>Παραθυράκι →</b>Σύγκρινε δύο επιλογές σε ευρώ</a>
       <a href="/kiniseis/"><b>Έξυπνες Κινήσεις →</b>Δες τι δικαιούσαι σε 3 βήματα</a>
     </div>

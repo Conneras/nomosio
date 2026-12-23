@@ -1,0 +1,13 @@
+.btn.routeEntry,.routeDialog .btn{min-height:46px;height:auto;white-space:normal;line-height:1.35;padding:10px 12px}
+.routeEntry svg,.routeDialog .body svg{flex-shrink:0;color:var(--active)}
+.routeDialog .body{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;line-height:1.5;overflow-wrap:anywhere}
+.routeDialog .routePlace,.routeDialog .routePin{display:grid;gap:3px}
+.routeDialog .routePlace span,.routeDialog small{color:#485868}
+.routeDialog .routePin{padding:12px 14px;border-radius:12px;background:#f0f5f8;font-variant-numeric:tabular-nums}
+.routeDialog .body a.btn{display:flex;gap:12px;align-items:center;text-align:left;text-decoration:none;color:var(--ink);font-size:1rem;min-height:50px}
+.routeDialog .body .primary svg{color:inherit}
+.routeDialog .routeArrow{margin-left:auto;font-size:1.2rem;color:#596877}
+.routeDialog .body .link{min-height:44px;justify-self:start}
+.routeDialog .body .cadCredit{margin:0;white-space:normal}
+.routeDialog .body small{font-size:.89rem}
+@media(max-width:480px){.routeDialog .foot .btn{width:100%}}

@@ -1,0 +1,270 @@
+/* Clearer controls, generous reading size, no separate mode to learn. */
+:root{--gray:#526273;--active:#ad3916;--orange:#c44017;--accent:#ed592d}
+:root.large{font-size:118.75%}
+:focus-visible{outline:3px solid #197391;outline-offset:2px}
+.primary:hover{background:#a33413}
+header .brand{min-height:44px}
+nav button,.btn,.option,.ownerSelect,.link,.homeRow,.ownerRow,.field,.body .field,.body p,.body .btn,.foot .btn,#pop button,.body details summary,.search input{font-size:1rem}
+nav .active:after{background:var(--accent)}
+.btn,.actions .btn,.icon,.option,.ownerSelect,.field :is(input,select,textarea),.body .btn{min-height:48px;height:auto}
+.btn{padding-block:10px;white-space:normal;line-height:1.28}
+.icon{width:44px}.actions .add{width:auto;padding-inline:17px;font-size:1rem}
+.actions .add svg{display:inline}
+.actions .lng,.sizeBtn{min-width:44px;min-height:44px;font-weight:600;margin:0;font-size:1rem;border-radius:10px}
+.sizeBtn{font-size:1.08rem;letter-spacing:-.03em}
+.sizeBtn:hover,.large .sizeBtn{background:var(--wash);color:var(--active)}
+.link,.body details summary{min-height:44px;align-content:center}
+.link{font-size:.955rem;font-weight:600}
+.body .hint,small,.field small,.body small,.row small,.body .message,.body .warning,.body .error,.docFields small,.personGrid article .btn,.personGrid article .memberList,.local button{font-size:.945rem;line-height:1.45}
+.body .hint,.introNote{align-items:flex-start}
+.body .hint svg,.introNote svg,.choice>svg,.homeRow>svg,.choiceIcon,.homeRow .propertyIcon{flex-shrink:0}
+.btn svg{flex-shrink:0}
+#page{background:#f7f9fa}
+.introWrap{display:flex;flex-direction:column;justify-content:center;min-height:100%;margin:auto;width:min(94%,990px);padding:36px 0}
+.intro{display:grid;grid-template-columns:40% minmax(0,1fr);background:#fff;border-radius:24px;overflow:hidden;border:1px solid #dfe5eb;box-shadow:0 12px 40px #173a580b}
+.oia{background:#c9e6f4 url('photos/Oia1.jpg') center 53% / cover no-repeat}
+.introContent{padding:clamp(25px,4.2vw,52px)}
+.introContent h1,.homeHead h1{font-size:clamp(1.7rem,3vw,2.1rem);letter-spacing:-.045em;color:#183346}
+.introContent p{margin:8px 0 25px;color:var(--gray);font-size:1.08rem}
+.choices{display:grid;gap:12px}
+.choice{justify-content:flex-start;text-align:left;width:100%;padding:16px;gap:15px;min-height:90px;border-radius:15px;background:white;border:1px solid #d9e1e7;box-shadow:0 2px 3px #162b3705}
+.choice b,.homeRow b{display:block;font-size:1.08rem;font-weight:650;line-height:1.35;letter-spacing:-.012em}
+.choice small{margin-top:4px;font-size:.96rem}
+.choice>svg,.homeRow>svg{color:#657383}
+.choiceIcon{display:grid;place-items:center;border-radius:13px;width:48px;height:48px;color:var(--active);background:var(--wash)}
+.choice:nth-of-type(2) .choiceIcon{color:#266252;background:#e6f5ee}
+.choice:nth-of-type(3) .choiceIcon{color:#285d87;background:#e8f3fc}
+.choice:hover,.homeRow:hover{color:inherit;background:#f8fafc;border-color:#7893aa}
+.choice:first-child{border-color:#eaa78d;background:#fff9f5}
+.choice:first-child:hover{border-color:#ce572e}
+.introActions,.homeEnd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:18px}
+.introActions .link,.homeEnd .link{color:#385675}
+.introNote{display:flex;justify-content:center;gap:9px;color:var(--gray);font-size:.94rem;margin:20px auto 0}
+.addMenu .body{padding:20px}
+.homes{max-width:880px}
+.homeHead{margin-bottom:20px}
+.homeHead .link{color:#37596f}
+.tryBar{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;gap:12px;margin-bottom:20px;background:#fff2e4;color:#874321;border-radius:14px}
+.tryBar b{font-weight:550}
+.findBar,.resultLine,.townTitle,.homeEnd{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.findBar .search{flex:1;background:white;border:1px solid #d3dce4;border-radius:12px;min-height:52px}
+.findBar input::placeholder{font-size:1rem;color:#596b7d}
+.findBar .btn{height:52px}
+.homes #rows{background:none;border:none;box-shadow:none;padding:0}
+.resultLine{margin:10px 0 11px;color:var(--gray);font-size:1rem}
+.limitNote{margin:0 0 14px;overflow-wrap:anywhere}
+.limitNote,.findBar .selected{color:#993614}
+.filterList{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px}
+.filterList input,.cadField input[type=checkbox]{width:21px;height:21px;flex:none}
+.filterList label{background:#f4f7f9}
+.townGroup{border:1px solid #dce4eb;background:white;border-radius:17px;margin-bottom:18px;overflow:hidden;box-shadow:0 2px 4px #26476605}
+.townTitle{padding:13px 22px 13px 18px;justify-content:flex-start;gap:14px;border-bottom:1px solid #e4e9ef;background:#fcfdfe}
+.townTitle h2,.homeRow .flex,.ownerRow .flex{overflow-wrap:anywhere;line-height:1.35}
+.townTitle .shot{height:48px;width:66px}
+.townTitle h2{color:#14354e;font-size:1.24rem}
+.townTitle h2 span{display:inline-block;background:#e9f0f5;font-weight:610;font-size:.97rem;min-width:30px;border-radius:8px;text-align:center;padding:2px 6px;vertical-align:1px;margin-left:4px}
+.townTitle .link{margin-left:auto}
+.row.homeRow{padding:19px 21px;gap:16px;min-height:86px;border-radius:0}
+.row.homeRow b{font-size:1.05rem}
+.homeRow .propertyIcon{width:44px;height:44px;color:#b24520;border-radius:12px}
+.ownership{display:block;color:#465768;font-size:.985rem;margin-top:5px;font-weight:450}
+.ownerName strong{color:#214f48;font-weight:640}
+.ownerSep{font-weight:700;color:#7a8896}
+.located{display:flex;align-items:center;gap:5px;color:#12654e;font-size:.95rem}
+.homeRow+.homeRow:before{left:18px;right:18px;background:#e4e9ee}
+.homeEnd{margin-top:6px}
+.body .field{font-weight:570;gap:7px;line-height:1.4}
+.body .field input,.body .field select,.body .field textarea{font-size:1rem;border-color:#b9c6d1}
+.body .field input::placeholder{color:#697888}
+.field select{padding-right:29px}
+.guided{width:min(615px,96vw)}
+.stepTrack{display:flex;align-items:center;justify-content:space-between;gap:14px}
+#stepName{font-weight:620;color:#264967;outline:none}
+.stepBars{display:flex;gap:6px;flex-shrink:0}
+.stepBars i{height:6px;width:34px;background:#dbe4ea;border-radius:7px}
+.stepBars i:first-child,.ownersStep .stepBars i{background:var(--accent)}
+.guided .foot,.propertyDetail .foot{justify-content:space-between}
+.guided .primary{min-width:42%}
+.guided .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+.guided .body .message p{margin-top:5px}
+.guided .body{padding-bottom:12px}
+.guided summary{color:#37596f}
+.guided .cadField{padding-top:0;border:none}
+.guided .cadField .btn,.guided .pickMore summary{font-size:.94rem}
+.guided .cadField .btn svg{width:19px}
+.guided .pickMore{margin-bottom:-10px}
+.guided .extraFields{border-top:1px solid var(--line);padding-top:6px}
+.guided #ownerStep{gap:12px}
+#propertyRecap{border-radius:11px;padding:12px 16px;background:#eff5f8;color:#28485e;overflow-wrap:anywhere;font-weight:600}
+.guided .rightrow{display:grid;grid-template-columns:1fr;gap:13px;padding:0;margin:0}
+.guided .rightrow+.rightrow{padding-top:16px;margin-top:14px;border-top:1px solid var(--line)}
+.rightrow:only-child [data-a="remove-right"]{display:none}
+.rightrow [data-a="remove-right"]{justify-self:end}
+.shareLine{display:flex;align-items:flex-end;gap:14px}
+.shareButtons{display:flex;gap:8px}
+.shareButtons .btn{font-size:1rem;background:#f4f8fa;color:#245069;min-width:56px;padding-inline:12px}
+.shareButtons .btn:active{background:#e2ebf1}
+#fileName,.modalhead h2{overflow-wrap:anywhere}
+.drop{padding:15px}
+.drop input{width:100%;font-size:.95rem}
+.drop input::file-selector-button{height:44px}
+.removeLine{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.propertyDetail .ownerRow{flex-wrap:nowrap}
+.propertyDetail .ownerRow .avatar{width:38px;height:38px}
+.body .danger,.foot .danger{color:#aa301d}
+#toast{font-size:1rem;pointer-events:none}
+@media(min-width:781px) and (max-width:1030px){
+ nav{margin-left:20px;gap:15px}nav button{font-size:.94rem;gap:6px}
+ .actions .add{padding-inline:13px}.actions .lng svg,nav button svg{display:none}.actions{gap:5px}
+ .large nav{gap:12px;margin-left:16px}.large nav button{font-size:.9rem}.large .actions .add svg{display:none}
+}
+@media(max-width:780px){
+ header{height:65px;padding-inline:14px}
+ .actions{gap:5px}.actions .add{min-height:44px;font-size:.96rem;padding:8px 11px;gap:5px}
+ .actions .lng,.sizeBtn{min-width:42px}
+ nav{height:calc(68px + env(safe-area-inset-bottom))}
+ nav button{font-size:.875rem;gap:4px;line-height:1.22}
+ nav button svg{width:22px;height:22px}
+ main{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+ .introWrap{width:min(92%,520px);justify-content:flex-start;padding:18px 0 26px}
+ .intro{grid-template-columns:minmax(0,1fr);border-radius:18px}
+ .oia{height:clamp(87px,16vh,160px);background-position:50% 45%}
+ .introContent{padding:21px 16px 12px}
+ .introContent h1,.homeHead h1{font-size:1.45rem}
+ .introContent p{margin:4px 0 16px;font-size:1rem}
+ .introActions{margin-top:11px;gap:1px}
+ .introActions .link{gap:5px;font-size:.94rem}
+ .introNote{margin:12px 5px 0;font-size:.92rem}
+ .choices{gap:10px}
+ .choice{padding:13px 11px;gap:11px;min-height:80px}
+ .choice b{font-size:1.03rem}.choice small{font-size:.95rem}
+ .choiceIcon{width:40px;height:42px}
+ .choice>svg{width:16px}
+ .homes{margin-top:17px;width:92%}.homeHead{gap:5px;margin-bottom:10px;flex-wrap:wrap}
+ .homeHead .link,.townTitle .link,.resultLine .link{font-size:.94rem;gap:6px}
+ .tryBar,.homeEnd{flex-wrap:wrap;gap:7px;padding:10px}
+ .findBar,.resultLine{gap:8px}
+ .findBar .search{gap:6px;padding:0 10px}.findBar .search svg{flex-shrink:0}
+ .findBar .btn{font-size:.965rem;gap:6px;padding-inline:10px}
+ .findBar input::placeholder{font-size:.93rem}
+ .resultLine{font-size:.935rem;margin:4px 0 6px}
+ .townTitle{padding:10px 13px;gap:10px}
+ .townTitle .shot{height:40px;width:46px}
+ .townTitle h2{font-size:1.115rem}
+ .townTitle h2 span{font-size:.93rem;min-width:24px;margin-left:1px}
+ .row.homeRow{gap:10px;padding:15px 13px}
+ .homeRow .propertyIcon{width:37px;height:40px}
+ .located span{display:none}
+ .ownership{font-size:.955rem}.ownerName{display:block}.ownerSep{display:none}
+ .homeEnd{padding:0 0 18px;margin:0}
+ .modalhead{padding:9px 10px 9px 17px}
+ .modalhead h2{font-size:1.2rem}
+ .guided,.addMenu{width:96vw;max-width:96vw}
+ .body,.addMenu .body{padding:16px}
+ .foot{gap:6px;flex-wrap:wrap}
+ .foot .btn{padding-inline:10px;font-size:.97rem}
+ .body .field{font-size:.97rem}
+ .body .btn,.body details summary{font-size:.95rem}
+ .stepBars i{width:22px}
+ .shareLine{gap:9px;flex-wrap:wrap}
+ .shareLine .field{flex:1;min-width:105px}
+ .shareButtons{gap:5px}
+ .shareButtons .btn{min-width:49px;padding-inline:8px}
+ .filterList{gap:5px}.filterList .option{padding:9px 6px;gap:6px;font-size:.94rem}
+ .shareLine .field input{min-width:0}
+ .field select{padding-left:9px}
+ .flag{min-height:40px;font-size:.86rem}
+ .ownerSelect{font-size:.975rem}
+ .sidehead h1{font-size:1.24rem}
+ .sidehead .heading,.pagewrap>.heading{flex-wrap:wrap;gap:8px}
+ .large .stepBars,.large .foot .btn svg,.large .introActions svg,.large .findBar .btn svg,.large .found svg{display:none}
+ .large .homes .homeHead,.large .propertyDetail .foot{gap:5px}
+ .large .brand{font-size:1.2rem}
+ .large nav button{font-size:.77rem}
+ .large .field,.large .filterList{grid-column:1/-1}
+ .large .filterList{grid-template-columns:1fr}
+ .large .introActions{justify-content:center;flex-direction:column}
+ .large .actions .add{font-size:.89rem}
+ .large .actions .add svg{display:none}
+ .large .findBar input::placeholder{font-size:.85rem}
+ .large .homeHead .link svg{display:none}
+}
+@media(max-width:390px){
+ .introActions svg,.homeHead .link svg{display:none}
+ .actions .add{font-size:.9rem;padding-inline:9px}
+ .brand{font-size:1.33rem}
+ .large .sizeBtn,.large .actions .lng{font-size:.88rem}
+ .large .brand img{width:24px}
+ .large .homeHead h1{font-size:1.27rem}
+}
+@media(max-width:365px){
+ header{padding-inline:9px}.actions{gap:1px}.actions .add svg,.foot .btn svg,.homeRow .propertyIcon,.stepBars,.findBar .btn svg{display:none}
+ .large .brand img{display:none}
+ .filterList,.guided .fields{grid-template-columns:1fr}
+ .introActions{justify-content:center;flex-direction:column}
+ nav button{font-size:.79rem}.large nav button{font-size:.715rem}
+ .body .field,.homeHead .link{font-size:.93rem}
+ .homeHead h1{font-size:1.25rem}
+ .resultLine{flex-wrap:wrap}
+ .findBar input::placeholder{font-size:.82rem}
+}
+@media(max-height:760px) and (max-width:780px){.oia{height:80px}.introWrap{padding-top:12px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+/* Keep the map source and the visible controls on separate lines. */
+.drop{position:relative;min-height:110px;justify-content:center}
+.drop input[type=file]{position:absolute;inset:0;opacity:0;width:100%;height:100%;max-width:none;cursor:pointer}
+.drop:focus-within{outline:3px solid #197391;outline-offset:3px}
+#fileName{max-width:100%}
+#toast{top:auto;bottom:24px;padding:12px 19px}
+@media(max-width:780px){
+ #toast{bottom:calc(79px + env(safe-area-inset-bottom))}
+ .handle{min-height:44px;font-size:.94rem;color:#2b586b;gap:6px}
+ .handle:hover{background:#f4f8fa;border-radius:18px 18px 0 0}
+ .expanded aside{height:55%}
+ body.sub:not(.expanded) aside{height:clamp(194px,34dvh,315px)}
+ .back{min-height:38px;font-size:.94rem}
+ .topmap .search,.topmap .filterBtn,.floating.icon,.zooms button,.world{height:44px;min-height:44px}
+ .floating.icon,.zooms button{width:44px}
+ .topmap .search input{font-size:1rem}
+ .world{max-width:42vw;padding-inline:9px}
+ .parcelMode #mapui .maptools,#mapui:has(#boundaryCredit:not([hidden])) .maptools,#mapui:has(#boundaryCredit:not([hidden])) .world{bottom:70px}
+ #mapui .credit{max-width:100%;text-align:center;bottom:16px}
+ .credit .cadCredit,.parcelMode .credit .cadCredit,.credit:has(#boundaryCredit:not([hidden])) .cadCredit{font-size:12px;line-height:1.26}
+ .credit:has(#boundaryCredit:not([hidden])){display:flex;font-size:12px}
+ .parcelMode .parcelSide .back,.parcelMode .parcelSide .link{min-height:44px;font-size:.91rem}
+ .large .world{font-size:14px}
+ .large .wealthTools{flex-wrap:wrap}
+ .large .wealthTools select{width:auto;max-width:70vw}
+ .large .wealthTools label{flex:1;min-width:215px}
+ .introActions{justify-content:space-between}
+ .introActions .link{font-size:.955rem}
+ .large .introActions{flex-direction:row;justify-content:space-between}
+}
+@media(max-width:365px){
+ .introActions{flex-direction:row;justify-content:space-around;flex-wrap:wrap}
+ .introActions .link{font-size:.9rem}
+ .introContent{padding:14px 12px 9px}
+ .choice{padding:11px 9px;gap:8px}
+ .choice .choiceIcon{width:34px}
+ .choice small{font-size:.915rem}
+ .large .filterList,.large .guided .fields{grid-template-columns:1fr}
+ .large .rightrow .shareLine .field{flex-basis:100%}
+ .large .townTitle .shot,.large .homeHead .link svg{display:none}
+ .large .introActions,.large .homeHead{flex-direction:column;align-items:flex-start}
+ .large .btn,.large .body .btn,.large .foot .btn{font-size:.91rem}
+ .large .homeRow .located{display:none}
+ .large .personGrid article .memberList{position:static}
+ .large .homeRow{padding-inline:10px}
+ .world svg{display:none}
+ .topmap .search input::placeholder{font-size:.79rem}
+ .large .topmap .search input::placeholder{font-size:.685rem}
+ .topmap .search svg{display:none}
+ .topmap [data-a="filter"]{width:44px;min-width:44px;padding-inline:0}
+ .topmap [data-a="filter"] svg{display:block}
+ .large .world{max-width:39vw;font-size:13px}
+}
+@media(max-height:650px) and (max-width:780px){
+ .expanded aside{height:57%}
+ .parcelMode aside{height:188px}
+ .parcelMode .credit{display:flex}
+}

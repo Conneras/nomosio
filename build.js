@@ -306,7 +306,7 @@ const REDIRECTS = {
 const LOGO = '<svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 26.6L6.6 5.7"/><path class="v" d="M6.6 5.7L20.8 26C22.5 16 24 10 26 4"/></svg>';
 const ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect width="16" height="16" rx="3" fill="#1d3fb0"/><g fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="#fff" d="M4 12V4"/><path stroke="#ffe45c" d="M4 4L10 12 13 3"/></g></svg>';
 function html([slug, title, desc, fn]) {
-  const url = 'https://nomosio.gr/' + (slug ? slug+'/' : ''), full = slug ? title + ' | Νομόσιο' : title, here = '/' + slug;
+  const url = 'https://nomosio.gr/' + (slug==='404'?'404.html':slug ? slug+'/' : ''), full = slug ? title + ' | Νομόσιο' : title, here = '/' + slug;
   const on = h => here === h ? ' aria-current="page"' : '';
   return `<!doctype html>
 <html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -319,10 +319,11 @@ function html([slug, title, desc, fn]) {
 <body><a class="skip" href="#main">Πήγαινε στο κείμενο</a>
 <header class="top"><div class="wrap"><a class="logo" href="/">${LOGO}Νομόσιο</a><nav class="menu" aria-label="Μενού">${MENU.map(([h, t]) => `<a href="${h}"${on(h)}>${t}</a>`).join('')}</nav><a class="join" href="/syndromi"${on('/syndromi')}>Συνδρομή</a></div></header>
 <main id="main">
+${['kiniseis','parathyraki'].includes(slug)?'<div class="wrap oikos-return"><a href="/akinita/">Τα ακίνητά μου →</a> Ε9 και επιλογές ανά ακίνητο</div>':''}
 ${fn()}
 ${slug==='imerologio'?`<script id="catalog" type="application/json">${JSON.stringify(samples).replace(/</g,'\\u003c')}</script>`:''}
 </main>
-<footer><div class="wrap"><div class="flinks"><a href="/parathyraki/">Παραθυράκι</a><a href="/syndromi">Συνδρομή</a>${OPEN?'<a href="/ypanaxorisi">Υπαναχώρηση</a>':''}<a href="/erotiseis">Ερωτήσεις</a><a href="/tekmiria">Κράτος</a><a href="/prothesmia">Προθεσμίες</a><a href="/methodos">Πώς βάζουμε βαθμό</a><a href="/methodos#allages">Διορθώσεις</a><a href="/aporrito">Προσωπικά στοιχεία</a><a href="/oroi">Όροι</a><a href="/arxaioi">Οι αρχαίοι</a></div>
+<footer><div class="wrap"><div class="flinks"><a href="/akinita/">Ακίνητα</a><a href="/parathyraki/">Παραθυράκι</a><a href="/syndromi">Συνδρομή</a>${OPEN?'<a href="/ypanaxorisi">Υπαναχώρηση</a>':''}<a href="/erotiseis">Ερωτήσεις</a><a href="/tekmiria">Κράτος</a><a href="/prothesmia">Προθεσμίες</a><a href="/methodos">Πώς βάζουμε βαθμό</a><a href="/methodos#allages">Διορθώσεις</a><a href="/aporrito">Προσωπικά στοιχεία</a><a href="/oroi">Όροι</a><a href="/arxaioi">Οι αρχαίοι</a></div>
 <p>Ανεξάρτητη σελίδα, χωρίς κόμμα. Εκδότης: ${SELLER}. Δικά μας κείμενα με άδεια CC BY 4.0. Ενημερώθηκε στις ${day(SITE.updated)}.</p></div></footer>
 <script src="/assets/app.js?v=${stamp(JS)}" defer></script>
 ${slug==='parathyraki'?`<script src="/assets/choices.js?v=${stamp(decisions)}" defer></script>`:''}
@@ -337,6 +338,21 @@ MOVES.forEach(m => { if (!m.short || !m.gain) throw new Error('Λείπει ο �
 if(staging&&fs.existsSync(OUT))throw Error('Ο φάκελος δοκιμής δεν είναι κενός');
 if(!staging)fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(path.join(OUT, 'assets'), { recursive: true });
+// Publish only the offline-capable property client and the same reviewed
+// move and calculator definitions as the main pages. No account or API keys.
+const assetDir=path.join(OUT,'akinita');
+const ids=Object.values(require('./content/property').guides);
+const propertyMoves=MOVES.filter(m=>ids.includes(m.id)).map(({id,kind,checkedOn,until,todo,short,sources})=>
+ ({id,kind,checkedOn,until,todo,short,sources:sources.map(({title,url})=>({title,url}))}));
+if(propertyMoves.length!==ids.length)throw Error('Missing property guides');
+const propertyBundle="'use strict';\nconst nmCore="+browserModule('property')+
+ ';\nconst nmChoices='+browserModule('choices')+';\nconst nmMoves='+JSON.stringify(propertyMoves)+';';
+new (require('node:vm').Script)(propertyBundle);
+fs.cpSync(at('oikos'),assetDir,{recursive:true});
+fs.writeFileSync(path.join(assetDir,'nomosio-data.js'),propertyBundle);
+const propertyShell=read('oikos/index.html').replace(/(src|href)="([a-z-]+\.(?:js|css))"/g,
+ (_,attr,file)=>attr+'="'+file+'?v='+stamp(fs.readFileSync(path.join(assetDir,file)))+'"');
+fs.writeFileSync(path.join(assetDir,'index.html'),propertyShell);
 fs.writeFileSync(path.join(OUT, 'assets/app.css'), CSS);
 fs.writeFileSync(path.join(OUT, 'assets/app.js'), JS);
 fs.writeFileSync(path.join(OUT, 'assets/choices.js'), decisions);
@@ -362,6 +378,6 @@ fs.writeFileSync(path.join(OUT, '404.html'), html(['404', 'Δεν βρέθηκε
 const bare = PAGES.find(p => p[0] === 'oroi')[3]().replace(/<(h1|h2|p|div|li)[^>]*>|<br>/g, '\n').replace(/<[^>]+>/g, '').replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n\n').trim();
 fs.writeFileSync(path.join(OUT, 'oroi.txt'), '\ufeff' + bare + '\n');
 fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
-fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${PAGES.map(p => `<url><loc>https://nomosio.gr/${p[0]?p[0]+'/':''}</loc><lastmod>${SITE.updated}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://nomosio.gr/akinita/</loc></url>\n${PAGES.map(p => `<url><loc>https://nomosio.gr/${p[0]?p[0]+'/':''}</loc><lastmod>${SITE.updated}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 fs.writeFileSync(path.join(OUT, 'robots.txt'), 'User-agent: *\nAllow: /\nSitemap: https://nomosio.gr/sitemap.xml\n');
 console.log(`${PAGES.length} σελίδες · ${counted.length} στοιχεία με βαθμό (${GOOD} / ${BAD} / ${BOTH}) · αποτέλεσμα ${BALANCE} · ${MOVES.length} κινήσεις · πληρωμές ${OPEN ? 'ΑΝΟΙΧΤΕΣ' : 'κλειστές'}`);

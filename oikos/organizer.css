@@ -1,0 +1,31 @@
+/* Shared property checklist and deadlines */
+.orgLink{display:flex;width:100%;min-height:56px;padding:12px 14px;gap:12px;align-items:center;text-align:left;background:#fff;border:1px solid #d9e1e7;border-radius:14px;font-size:1rem;line-height:1.35;color:var(--ink)}
+.orgLink .flex{min-width:0;flex:1}
+.orgLink :is(b,small){display:block;overflow-wrap:anywhere}
+.orgLink small{color:var(--gray);font-weight:450;margin-top:3px}
+.orgLink>svg,.orgOK>svg{flex:none}
+.orgLink>svg:first-child{color:var(--active)}
+.orgLink.urgent{background:#fff5e8;border-color:#efcfaf}
+.orgLink.urgent :is(small,svg:first-child){color:#92400e}
+.orgLink:hover{border-color:var(--active)}
+.orgHome{margin:0 0 14px;padding-block:9px}
+.orgDetail{margin:14px 0}
+.orgStack,.orgRows,.orgInputs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;overflow-wrap:anywhere}
+.orgStack p,.orgStack .field{margin:0}
+.orgRows{gap:7px}
+.orgStack .orgGroup{margin:0;padding:0;border:0}
+.orgGroup h3,.orgGroup summary{font-size:1rem;font-weight:650;margin:0;padding:10px 0}
+.orgGroup summary{min-height:48px;cursor:pointer}
+.orgCounter{font-size:.94rem;color:var(--gray);margin-inline-start:.35em}
+.orgOK{display:flex;align-items:center;gap:9px;color:#12654e;background:#eef9f4;padding:12px;border-radius:12px}
+.orgTools,.orgModal .foot{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between}
+.orgTools .btn{flex:1 1 auto}
+.orgInputs .orgField{display:grid;grid-template-columns:minmax(0,1fr);align-items:center}
+.orgInput{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:5px}
+.orgField :is(input,select){min-width:0;width:100%;max-width:100%;font-size:1rem}
+.orgClear{width:44px;min-height:48px;border-radius:10px;color:var(--gray);border:1px solid var(--line)}
+.orgClear:enabled:hover{background:var(--wash);color:var(--active)}
+#orgChoices{margin-top:12px}
+@media(min-width:520px){.orgInputs .orgField{grid-template-columns:minmax(0,1fr) minmax(232px,53%)}}
+@media(max-width:365px){.orgLink{padding:10px;gap:7px}.orgModal .foot .btn{flex:1 1 auto}}
+

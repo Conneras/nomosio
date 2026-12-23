@@ -1,0 +1,62 @@
+/* Property values and local records */
+.detailLinks{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.detailLinks .btn{flex:1;padding:0 10px;font-size:.875rem;gap:6px}
+.detailLinks svg,.safeOption>svg{color:#dc4d21}
+.safeOption{display:flex;width:100%;padding:12px 14px;gap:13px;border:1px solid #dfe4ea;justify-content:flex-start;text-align:left;border-radius:12px}
+.safeOption:hover{background:#fffbf9;border-color:#ffc1ac}
+.safeOption span{min-width:0}.safeOption b{font-size:.94rem}.safeOption small{font-size:.875rem;line-height:1.35;margin-top:3px}
+.fileEntry{border-block-end:1px solid var(--line);display:flex;gap:5px;align-items:center;padding:8px 0}
+.fileEntry b{overflow-wrap:anywhere;font-size:.94rem}.fileEntry button{flex:none}
+#fileQuestion .inline{justify-content:flex-end;margin-top:14px}
+#openVault .field input[type=file],#restore{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.docFields,.field,.docFields>*{min-width:0}
+.moneyPage{max-width:1000px;width:min(93%,1000px)}
+.wealthTools{display:flex;justify-content:space-between;margin:22px 0;gap:12px}
+.wealthTools label{min-width:0;border:1px solid #dce1e6;border-radius:10px;padding-left:13px;gap:6px;background:white}
+.wealthTools label>svg{color:var(--gray)}
+.wealthTools select{border:0;border-radius:10px;height:40px;padding-left:4px;padding-right:30px;font-weight:550;font-size:.92rem;max-width:min(320px,47vw);text-overflow:ellipsis}
+.demoNote{display:flex;align-items:center;gap:9px;color:#705037;font-size:.875rem;margin:0 0 15px}
+.sumCard{padding:24px 28px;background:#1a3143;color:white;border-radius:18px;overflow:hidden}
+.sumHead{display:flex;align-items:center;gap:9px;font-size:.94rem;color:#deebf3;font-weight:550;overflow-wrap:anywhere}.sumHead svg{color:#ff9468}
+.metricStrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:19px 0 23px}
+.metricStrip>div+div{border-left:1px solid #ffffff26;padding-left:clamp(16px,2.4vw,36px)}
+.metricStrip>div{padding-right:7px;min-width:0}
+.metricStrip span,.metricStrip small{color:#cbdae5;font-size:.9rem}
+.metricStrip span{font-size:.83rem;color:#c6d6e0}
+.metricStrip strong{display:block;font-weight:605;font-size:clamp(1.38rem,2.4vw,2rem);font-variant-numeric:tabular-nums;letter-spacing:-.05em;line-height:1.2;margin:5px 0;overflow-wrap:anywhere}
+.metricStrip>div:first-child strong{color:#ffae82}
+.sumCard details{border-top:1px solid #ffffff24;padding-top:14px;color:#d4e4ee;font-size:.9rem}.sumCard summary{cursor:pointer;font-weight:530;min-height:21px}
+.sumCard details p{line-height:1.6;margin:9px 0 0;max-width:790px}
+.wealthBody{margin-top:20px;display:grid;grid-template-columns:minmax(0,1.43fr) minmax(0,1fr);align-items:start;gap:18px}
+.assetList,.allocBox{padding:20px;background:white;border:1px solid var(--line);border-radius:16px;min-width:0}
+.assetList h3,.allocBox h3{margin:0 0 12px}.assetList h3{padding-left:9px}
+.cashrow{gap:10px;font-variant-numeric:tabular-nums}.cashrow small{font-size:.845rem;overflow-wrap:anywhere}
+.assetVal{text-align:right;max-width:46%;overflow-wrap:anywhere}
+.assetVal b{letter-spacing:-.03em}.noPrice{color:#c4481a;font-size:.875rem}
+.alloc{margin-top:16px}.alloc small{display:inline;font-size:.83rem}.alloc .inline{align-items:baseline;font-size:.92rem;flex-wrap:wrap;gap:3px 8px;overflow-wrap:anywhere}
+.bar{margin-top:7px;height:7px;background:#eef2f5;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:#e96134;border-radius:9px}.alloc:nth-of-type(even) i{background:#ee9163}
+.estimateHint{padding:11px 15px;background:#f0f7f5;color:#16604d;border-radius:10px;font-size:.94rem;font-weight:570;overflow-wrap:anywhere}
+.moneyPage .issueLine{font-size:.88rem;margin-top:10px}
+@media(min-width:781px) and (max-width:1160px){
+ nav{margin-left:24px;gap:16px}nav button{font-size:.9rem;gap:6px}.actions .add span{display:none}
+}
+@media(min-width:781px) and (max-width:936px){nav button svg{display:none}nav{gap:14px;margin-left:20px}.actions .btn{padding-inline:10px}.brand{font-size:1.52rem}.actions{gap:6px}}
+@media(max-width:780px){
+ nav button{min-width:0;gap:3px;font-size:.76rem}nav{gap:0}
+ .moneyPage{width:calc(100% - 28px)}.wealthTools{margin:16px 0;gap:9px}.wealthTools label{padding-left:10px;gap:4px}
+ .wealthTools label select{width:100%;max-width:48vw;font-size:.875rem}.wealthTools .btn{height:42px;padding:0 11px;font-size:.875rem}
+ .demoNote{font-size:.84rem;margin-bottom:12px}.sumCard{padding:17px 18px;border-radius:15px}
+ .sumHead{font-size:.875rem}.metricStrip{grid-template-columns:1fr 1fr;gap:13px 10px;margin:15px 0}
+ .metricStrip>div:first-child{grid-column:span 2}.metricStrip>div:first-child strong{font-size:1.96rem;letter-spacing:-.045em}
+ .metricStrip>div:nth-child(2){border:0;padding:0}.metricStrip>div:nth-child(3){padding-left:12px}
+ .metricStrip strong{font-size:1.23rem;letter-spacing:-.04em}.metricStrip small{font-size:.875rem}.metricStrip span{font-size:.8rem}
+ .sumCard details{padding-top:12px;font-size:.875rem}
+ .wealthBody{grid-template-columns:minmax(0,1fr);gap:14px;margin-top:14px}
+ .assetList{padding:15px 6px 6px}.allocBox{padding:16px;grid-row:1;max-height:270px;overflow:auto}.alloc{margin-top:12px}
+ .assetList h3,.allocBox h3{font-size:1rem;margin-bottom:6px}
+ .cashrow small{font-size:.81rem}.cashrow .propertyIcon{height:34px;width:34px}.cashrow .assetVal b{font-size:.875rem}
+ .detailLinks .btn{font-size:.875rem;padding:0 6px}
+}
+@media(max-width:374px){nav button{font-size:.705rem}.wealthTools .btn svg,.detailLinks .btn svg{display:none}.wealthTools select{padding-inline-end:25px}.metricStrip strong{font-size:1.13rem}}
+@media(max-width:338px){nav button{font-size:.66rem}.detailLinks{display:grid;grid-template-columns:1fr}.actions .btn{padding-inline:5px}.actions{gap:3px}.assetVal{max-width:40%}}
+

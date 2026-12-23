@@ -1,0 +1,55 @@
+.ledgerCard,.ledgerBody{
+ display:grid;gap:12px;min-width:0;grid-template-columns:minmax(0,1fr);
+ overflow-wrap:anywhere;font-variant-numeric:tabular-nums
+}
+.ledgerCard{
+ margin-block:16px;padding:clamp(15px,2vw,22px);background:#fff;border:1px solid var(--line);border-radius:16px
+}
+.ledgerCard h3,.ledgerCard p,.ledgerBody h3,.ledgerBody p{margin:0}
+.ledgerCard small,.ledgerBody small,.ledgerBar>span{display:block;color:var(--gray);line-height:1.45;font-size:.94rem}
+.ledgerBar,.ledgerActions,.ledgerLine{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
+.ledgerBar,.ledgerLine{justify-content:space-between}
+.ledgerActions{gap:9px}
+.ledgerActions .btn{max-width:100%;height:auto;min-height:46px;white-space:normal;line-height:1.35;padding-block:10px}
+.ledgerSums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.ledgerSums>div{background:#f2f6f8;border-radius:11px;padding:10px 13px;display:grid;gap:4px;align-content:space-between}
+.ledgerSums>div:last-child{background:#e8f4ee;color:#165542}
+.ledgerSums b{font-size:1.16rem;line-height:1.24}
+.ledgerSums span{font-size:.92rem;font-weight:500;line-height:1.3}
+.ledgerBody .ledgerSums{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ledgerBody .ledgerSums>div:last-child{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.ledgerBody details{margin:0}
+.ledgerBody summary{font-weight:600;cursor:pointer}
+.ledgerBody details[open] summary{margin-bottom:6px}
+.ledgerLine{
+ min-width:0;width:100%;min-height:48px;padding:12px 0;margin:0;
+ background:none;text-align:left;border:0;border-bottom:1px solid var(--line);
+ color:var(--ink);font:inherit;border-radius:0;overflow-wrap:anywhere
+}
+.ledgerBody button.ledgerLine:hover{background:#f3f7fa}
+.ledgerLine b{margin-left:auto}
+.ledgerLine b svg{color:var(--gray);vertical-align:middle}
+.ledgerLine span{flex:1 1 48%;min-width:0}
+.ledgerLine small{margin-top:3px}
+.ledgerLine+.ledgerLine{margin-top:-8px}
+.ledgerFilters,.ledgerInputs{display:grid;gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+.ledgerBody .field{grid-column:auto}
+.ledgerBody .field,.ledgerBody input,.ledgerBody select{width:100%;min-width:0;max-width:100%;text-overflow:ellipsis}
+.ledgerBody input[type=date]{-webkit-appearance:none;display:block}
+#ledgerDuplicate label{display:block;cursor:pointer;padding:12px;background:#fff2df;border-radius:8px}
+#ledgerDuplicate input{min-height:0;width:22px;height:22px;vertical-align:middle}
+@media(max-width:640px){
+ .ledgerCard .ledgerSums{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ledgerCard .ledgerSums>div:last-child{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+ .ledgerActions .btn{width:auto;flex:1 1 130px;padding-inline:9px}
+ .ledgerSums>div{padding:10px}
+ .ledgerSums b{font-size:1.08rem}
+}
+@media(max-width:410px){
+ .ledgerInputs{grid-template-columns:minmax(0,1fr)}
+ .ledgerActions .btn{flex-basis:100%}
+}
+@media(max-width:360px){
+ .ledgerFilters,.ledgerCard .ledgerSums,.ledgerBody .ledgerSums{grid-template-columns:minmax(0,1fr)}
+ .ledgerSums>div{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+}

@@ -1,0 +1,31 @@
+.acreHome,.acreDialog .acreOption{display:flex;align-items:center;text-align:left;justify-content:space-between;width:100%;min-height:50px;gap:12px;padding:12px 0;font-size:1rem;overflow-wrap:anywhere;white-space:normal}
+.acreHome{margin:16px 0;border-radius:14px;border:1px solid #dfe4ea;background:#fff;padding:15px 18px}
+.acreHome>svg:first-child,.acreDetail>svg{color:#c6461b}
+.acreHome>svg,.acreDialog svg{flex-shrink:0}
+.acreHome:hover,.acreDialog .acreOption:hover{background:#fffbf9}
+.quickLinks .acreDetail.btn{min-height:46px;white-space:normal;height:auto}
+.acreDialog .body{overflow-wrap:anywhere;line-height:1.5}
+.acreDialog .acreTitle{min-width:0;flex:1}
+.acreHome small,.acreDialog small{display:block;color:#526070;font-size:.9rem;line-height:1.45;margin-top:3px}
+.acreDialog .acreOption{border-bottom:1px solid var(--line);font-size:.94rem}
+.acreDialog .acreOption[data-a="acre-change"]{color:#a03916}
+.acreDialog summary{display:list-item;padding:13px 0;cursor:pointer;font-size:1rem;font-weight:600;min-height:48px;color:var(--ink)}
+.acreDialog details{margin-top:10px;border-top:1px solid var(--line);color:#445365}
+.acreDialog details+details{margin-top:0}
+.acreDialog .acreField{margin:10px 0;display:block;font-weight:600;font-size:.95rem}
+.acreDialog :is(input,select){display:block;font-size:1rem;width:100%;height:48px;border-radius:10px;border:1px solid #bec9d3;padding:8px 10px;margin-top:5px;font-weight:400;background:white}
+.acreDialog .btn{min-height:46px}
+.acreDialog .acreFilters .btn{margin-bottom:14px}
+.acreDialog .acreSource{font-size:.92rem}
+.acreSource a{color:#794022;text-decoration:underline}
+.acreResult{margin:16px 0 10px;background:#f1f5f8;border-radius:14px;padding:16px;color:#243b4d;font-size:.95rem}
+.acreResult>strong{display:block;font-size:clamp(1.13rem,5vw,1.45rem);margin-top:6px;letter-spacing:-.02em}
+.acreResult>strong span{white-space:nowrap}
+.acreResult p{margin:6px 0}
+.acreResult>div{font-size:.9rem}
+
+.acreRemember{display:flex;align-items:center;gap:12px;padding:12px 0;cursor:pointer}
+.acreDialog input[type=checkbox]{flex-shrink:0;width:22px;height:22px;accent-color:var(--active);margin:0}
+.acreProof{margin:10px 0}
+.acreProof p{margin:10px 0 0;padding:8px 0 0;border-top:1px solid var(--line)}
+.acreProof summary,.acreFilters summary{cursor:pointer;min-height:44px;line-height:1.55;padding-block:10px}

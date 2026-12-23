@@ -33,7 +33,7 @@ const nmMarket=(()=>{
  const assess=x=>nmBuy.assess(x,all(),reg,nmEvidence,nmDate());
  function view(){
   if(demo){$('page').innerHTML='<div class="pagewrap"><h1>Αγορά</h1><p>Το παράδειγμα είναι χωριστό από τις δικές σας αγγελίες.</p>'+btn('mine','Στα δικά μου ακίνητα','btn primary')+'</div>';return}
-  const actions=primary('new',I('plus',18)+'Νέα αγγελία')+button('import',I('file-up',18)+'Αρχείο Acre');
+  const actions=primary('new',I('plus',18)+'Νέα αγγελία')+button('live','Ζωντανή αναζήτηση')+button('import',I('file-up',18)+'Αρχείο Acre');
   const pages=[['saved','Αγγελίες',buys().length],['targets','Περιοχές'],['plan','Πλάνο',buys().filter(x=>x.status==='plan').length]];
   if(catalog.length)pages.splice(1,0,['catalog','Εισαγωγή',catalog.length]);
   if(!pages.some(([k])=>k===mode))mode='saved';
@@ -325,6 +325,8 @@ const nmMarket=(()=>{
   if(['mode','saved','targets'].includes(a)){mode=a==='mode'?b.dataset.k:a;limit=24;return view()}
   if(a==='new')return edit({...nmBuy.base(),id:uuid(),date:nmDate()});
   if(a==='import')return importFile();
+  if(a==='live')return nmLive.open(edit,reg);
+  if(a==='cloud')return nmCloud.open();
   if(a==='batch'&&selected.length){
    const old=portfolio,{next,add,skips}=nmExchange.appendSaved(old,selected,nmDate());
    modal('Επιλογές από Acre','<p>Προσθήκη '+add.length+' αγγελιών, από τις οποίες '+add.filter(v=>v.status==='plan').length+' στο πλάνο. Οι υπάρχουσες εγγραφές παραμένουν ως έχουν. Ελέγξτε ξανά τιμές και δικαιώματα.</p>'+

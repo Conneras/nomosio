@@ -9,7 +9,7 @@ const familyLink=()=>'<span>'+T('Only on this browser. Use a private device and 
 const familyPanel=()=>'<p class="nmLocal">'+T('Group family holdings on this device. Names here do not create accounts.','Συγκεντρώστε τα ακίνητα της οικογένειας σε αυτή τη συσκευή. Η προσθήκη ονόματος δεν δημιουργεί λογαριασμό.')+'</p>';
 const familyLine=()=>'';
 function familyTools(){
- return demo?'':'<div class="mkActions">'+btn('buy-family',I('users-round')+'Οικογενειακή μεταφορά','btn outline')+btn('restore-open',I('folder-open')+'Προσθήκη από Oikos','btn outline')+'</div>'
+ return demo?'':'<div class="mkActions">'+btn('buy-cloud',I('users-round')+'Κοινός χάρτης και κινητά','btn primary')+btn('buy-family',I('users-round')+'Οικογενειακή μεταφορά','btn outline')+btn('restore-open',I('folder-open')+'Προσθήκη από Oikos','btn outline')+'</div>'
 }
 function startFamily(){
  key='nomosio-oikos-local-1';saved=get(key);
@@ -18,7 +18,7 @@ function startFamily(){
  document.documentElement.classList.toggle('large',bigText);
  document.body.classList.remove('locked');
  initMap();render(true);document.fonts.ready.then(drawAtlas);
- if(broken)backup();else if(location.hash==='#agora'){tab='market';render()}
+ if(broken)backup();else if(['#agora','#family'].includes(location.hash)){tab=location.hash==='#agora'?'market':'family';render()}
  document.addEventListener('visibilitychange',()=>{
    if(!document.hidden&&!broken&&!$('modal').open&&document.activeElement?.id!=='query'&&homeDay!==todayLocal())render()
  });

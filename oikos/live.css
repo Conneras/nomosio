@@ -1,0 +1,10 @@
+.lvDialog #lv-message{color:var(--ink);font-size:.96rem;line-height:1.55}
+.lvDialog #lv-list section{display:grid;gap:6px;margin:0 0 12px;overflow-wrap:anywhere}
+.lvDialog #lv-list strong{font-size:1.18rem;color:var(--active);font-variant-numeric:tabular-nums}
+.lvDialog #lv-list .mkActions{margin:0;justify-content:space-between}
+.lvDialog #lv-list a,.lvDialog #lv-origin a{display:inline-flex;align-items:center;min-height:44px}
+.lvDialog .btn{white-space:normal;height:auto;min-height:45px}
+.lvDialog #lv-search{width:100%}
+.lvDialog .nmPair{margin:0}
+.lvDialog #lv-list:empty,.lvDialog #lv-message:empty{display:none}
+@media(max-width:480px){.lvDialog .nmPair{grid-template-columns:1fr}.lvDialog #lv-list button{width:100%}}
